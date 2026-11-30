@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
   LayoutGrid,
-  Sparkles,
   Maximize2,
   Search,
   X,
@@ -11,10 +10,12 @@ import {
   Layers
 } from 'lucide-react';
 import { GalleryService, PhotoItemModel } from '../services/galleryService';
-import { PlacePhotoCategory } from '../types';
-import { NOTE_LUNCH_ARTICLE_URL, NOTE_MEAT_ARTICLE_URL, NOTE_NOODLE_ARTICLE_URL, NOTE_SASHIMI_ARTICLE_URL, NOTE_GRILLED_FISH_ARTICLE_URL, NOTE_TEMPURA_ARTICLE_URL, NOTE_TOMATO_ARTICLE_URL, GOOGLE_MAPS_LOCATION_URL } from '../constants';
+import { DishSeason, PlacePhotoCategory } from '../types';
+import { NOTE_LUNCH_ARTICLE_URL, NOTE_MEAT_ARTICLE_URL, NOTE_NOODLE_ARTICLE_URL, NOTE_SASHIMI_ARTICLE_URL, NOTE_GRILLED_FISH_ARTICLE_URL, NOTE_SIMMERED_ARTICLE_URL, NOTE_TEMPURA_ARTICLE_URL, NOTE_SHIRAKO_ARTICLE_URL, NOTE_ANKOU_ARTICLE_URL, NOTE_EGG_ARTICLE_URL, NOTE_TOMATO_ARTICLE_URL, GOOGLE_MAPS_LOCATION_URL } from '../constants';
 import { PhotoModal } from './PhotoModal';
 import { GalleryCarousel } from './GalleryCarousel';
+import { SeasonFilterBar } from './SeasonFilterBar';
+import { CategoryIcon } from './CategoryIcon';
 import { ResilientImage } from './ResilientImage';
 import { ImageAltService } from '../services/imageAltService';
 import { AppTheme } from '../theme';
@@ -35,9 +36,10 @@ const INITIAL_ALL_LIMIT = 10;
 const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }) => {
   // 表示形式（グリッドまたはカルーセル）
   const [viewMode, setViewMode] = useState<'grid' | 'carousel3d'>(initialViewMode);
-  // カテゴリ・サブカテゴリ・検索フィルターステート
+  // カテゴリ・サブカテゴリ・季節・検索フィルターステート
   const [selectedCategory, setSelectedCategory] = useState<PlacePhotoCategory>(PlacePhotoCategory.ALL);
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('ALL');
+  const [selectedSeason, setSelectedSeason] = useState<DishSeason>(DishSeason.ALL);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showAllInDefault, setShowAllInDefault] = useState<boolean>(false);
 
@@ -56,13 +58,19 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
 
   // フィルタリング済みのお料理写真リスト
   const filteredPhotos = useMemo(() => {
-    return galleryService.filterPhotos(selectedCategory, searchQuery, selectedSubCategory);
-  }, [galleryService, selectedCategory, searchQuery, selectedSubCategory]);
+    return galleryService.filterPhotos(
+      selectedCategory,
+      searchQuery,
+      selectedSubCategory,
+      selectedSeason
+    );
+  }, [galleryService, selectedCategory, searchQuery, selectedSubCategory, selectedSeason]);
 
-  // 一覧グリッド表示用スライス（「すべて」無検索時は初期10品を表示し、任意で全36品展開可能）
+  // 一覧グリッド表示用スライス（「すべて」無検索時は初期10品を表示し、任意で全品展開可能）
   const isFilteredView =
     selectedCategory !== PlacePhotoCategory.ALL ||
     selectedSubCategory !== 'ALL' ||
+    selectedSeason !== DishSeason.ALL ||
     searchQuery.trim().length > 0;
 
   const visiblePhotos = useMemo(() => {
@@ -109,25 +117,26 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
   const headerClass = AppTheme.getSectionHeaderClass();
   const cardClasses = AppTheme.getDishCardClasses();
   const viewToggleClasses = AppTheme.getViewToggleClasses();
+  const seasonClasses = AppTheme.getSeasonFilterClasses();
+  const categoryFilterClasses = AppTheme.getCategoryFilterClasses();
 
-  // 定番看板料理の解説リスト
-  const signatureDishes = [
-    {
-      name: '名物 鶏かつ定食 (150g / 300g)',
-      price: '¥980 / W定食 ¥1,380',
-      description: '低温火入れによる鶏肉の進化した味わい。極厚ながら驚くほど柔らかくジューシー。自家製出汁ソースと果実塩で。【ご飯おかわり無料】'
-    },
-    {
-      name: 'とろける 極上レバかつ定食',
-      price: '¥880',
-      description: 'まるでフォアグラのようなとろとろの口当たり。臭みが一切なく、専用ダシソースで濃厚な旨味をご堪能いただけます。【ご飯おかわり無料】'
-    },
-    {
-      name: '彩り 海鮮ばらチラシ',
-      price: '¥1,580',
-      description: '長期熟成の特製赤酢ブレンド寿司酢に、市場直送の厳選鮮魚を贅沢に散りばめた珠玉の一杯。昼夜問わず愛される人気メニューです。'
-    }
-  ];
+  // 公式note特集クイック切替対象カテゴリ一覧
+  const noteArchiveCategories = useMemo(
+    () => [
+      { category: PlacePhotoCategory.SIGNATURE, count: 5 },
+      { category: PlacePhotoCategory.SEAFOOD, count: 24 },
+      { category: PlacePhotoCategory.GRILLED_FISH, count: 4 },
+      { category: PlacePhotoCategory.SIMMERED, count: 11 },
+      { category: PlacePhotoCategory.TEMPURA_FRY, count: 38 },
+      { category: PlacePhotoCategory.SHIRAKO, count: 8 },
+      { category: PlacePhotoCategory.ANKOU, count: 3 },
+      { category: PlacePhotoCategory.EGG, count: 6 },
+      { category: PlacePhotoCategory.TOMATO, count: 4 },
+      { category: PlacePhotoCategory.MEAT_LOWTEMP, count: 21 },
+      { category: PlacePhotoCategory.NOODLES, count: 11 }
+    ],
+    []
+  );
 
   // アクティブカテゴリに応じた公式note記事案内情報
   const activeArticleMeta = useMemo(() => {
@@ -152,11 +161,39 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
         url: NOTE_GRILLED_FISH_ARTICLE_URL
       };
     }
+    if (selectedCategory === PlacePhotoCategory.SIMMERED) {
+      return {
+        title: '公式note特集「【割烹食堂かいね】煮付け／煮込み料理」より（全11品）',
+        description: '無水仕立ての「銀鱈煮付け」「鮪の目玉煮付け」、30時間火入れの「鰤大根」から、塩ホルモン煮込み・和牛すじどて煮・2日炊き豚バラ軟骨角煮・豚すね肉・鶏手羽とろガーリックトマト煮まで網羅。',
+        url: NOTE_SIMMERED_ARTICLE_URL
+      };
+    }
     if (selectedCategory === PlacePhotoCategory.TEMPURA_FRY) {
       return {
         title: '公式note特集「【割烹食堂かいね】天ぷら／フライ」より（全38品）',
         description: '瀬戸内・広島産牡蠣フライ＆特製半熟タルタル、白子、真鯛鱗揚げ、穴子・目光天丼、鰈唐揚げ、天然鮎＆岩魚唐揚げ、四季の野菜・山菜・きのこ天ぷら、甘味天ぷらまで網羅。',
         url: NOTE_TEMPURA_ARTICLE_URL
+      };
+    }
+    if (selectedCategory === PlacePhotoCategory.SHIRAKO) {
+      return {
+        title: '公式note特集「【割烹食堂かいね】白子料理」より（全8品）',
+        description: 'ぷりぷりでとろりと濃厚な旨味が溢れる白子料理。定番の白子ぽん酢・松前焼き・天ぷら・酒蒸し・みぞれ鍋から、白子と牡蠣のクリームグラタン、白子香味フライ、鰆の白子まで網羅。',
+        url: NOTE_SHIRAKO_ARTICLE_URL
+      };
+    }
+    if (selectedCategory === PlacePhotoCategory.ANKOU) {
+      return {
+        title: '公式note特集「【割烹食堂かいね】鮟鱇(あんこう)料理」より（全3品）',
+        description: '今は亡き親方より受け継ぎ進化させてきた「鮟鱇鍋 〜辛味噌仕立て〜」、玉酒に漬けじっくり蒸し上げた「あん肝」、アラ辛味噌煮・西京焼き・肝の塩辛・胃袋チャンジャの4点盛り「鮟鱇三昧定食」を掲載。',
+        url: NOTE_ANKOU_ARTICLE_URL
+      };
+    }
+    if (selectedCategory === PlacePhotoCategory.EGG) {
+      return {
+        title: '公式note特集「【割烹食堂かいね】玉子／卵料理」より（全6品）',
+        description: '明太チーズだし巻き玉子、しらすとツナ 梅銀餡オムライス、特製ツナと玉子ピリ辛餡掛け米麺、白子チーズクリームと生海苔オムライス、真鱈親子丼、公魚（わかさぎ）の柳川鍋を掲載。',
+        url: NOTE_EGG_ARTICLE_URL
       };
     }
     if (selectedCategory === PlacePhotoCategory.TOMATO) {
@@ -191,18 +228,14 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
           <p className={headerClass.subtitle}>Cuisine & Atmosphere Gallery</p>
           <h2 className={headerClass.title}>お料理と空間のギャラリー</h2>
           <div className={headerClass.ornament}></div>
-          <p className="font-serif text-[#4b5563] text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-            割烹食堂かいねの実際のお料理および公式note掲載の特集料理をご紹介いたします。<br />
-            「定番ランチ（5品）」「お刺身・海山の幸（24品）」「焼き魚（4品）」「天ぷら・フライ（38品）」「とまと料理（4品）」「低温火入の肉料理（21品）」「麺料理（11品）」をお楽しみください。
-          </p>
         </div>
 
         {/* コントロールバー：表示形式切り替え */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b border-[#e7e5e4]">
           <div className="flex items-center gap-2">
             <span className="text-xs font-serif font-bold text-[#1a1a1a] flex items-center gap-1.5">
-              <Sparkles size={14} className="text-[#c5a059]" />
-              <span>割烹食堂かいね お料理アーカイブ（全{galleryService.getAllPhotos().length}品）</span>
+              <CategoryIcon category={selectedCategory} size={14} className={categoryFilterClasses.quickArchiveIcon} />
+              <span>割烹食堂かいね お料理ギャラリー</span>
             </span>
           </div>
 
@@ -231,10 +264,16 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
           </div>
         </div>
 
-        {/* カテゴリフィルター・検索バー */}
+        {/* 季節（春夏秋冬・通年）フィルター＆カテゴリフィルター・検索バー */}
         <div className="mb-8 space-y-4">
+            <SeasonFilterBar
+              selectedSeason={selectedSeason}
+              onSelectSeason={setSelectedSeason}
+              getSeasonCount={(season) => galleryService.getSeasonCount(season, selectedCategory)}
+            />
+
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              {/* カテゴリタブ */}
+              {/* カテゴリタブ（4文字以内の簡潔な名称＋専用アイコン） */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 {availableCategories.map((cat) => {
                   const isActive = selectedCategory === cat;
@@ -242,11 +281,17 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                   return (
                     <button
                       key={cat}
+                      type="button"
                       onClick={() => handleSelectCategory(cat)}
                       className={AppTheme.getFilterTabClass(isActive)}
                     >
+                      <CategoryIcon
+                        category={cat}
+                        size={14}
+                        className={categoryFilterClasses.tabIcon(isActive)}
+                      />
                       <span>{GalleryService.getCategoryLabel(cat)}</span>
-                      <span className={`ml-1.5 text-[11px] ${isActive ? 'text-[#e6c887]' : 'text-[#9ca3af]'}`}>
+                      <span className={categoryFilterClasses.tabCount(isActive)}>
                         ({count})
                       </span>
                     </button>
@@ -321,54 +366,27 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                 </a>
               </div>
             ) : (
-              <div className={`bg-[#fafaf7] border border-[#e7e5e4] ${AppTheme.rounded.sm} px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs font-serif`}>
-                <div className="flex items-center gap-2 text-[#4b5563]">
-                  <BookOpen size={14} className="text-[#c5a059] shrink-0" />
-                  <span>公式note料理特集アーカイブ：</span>
+              <div className={categoryFilterClasses.quickArchiveWrapper}>
+                <div className={categoryFilterClasses.quickArchiveHeader}>
+                  <BookOpen size={14} className={categoryFilterClasses.quickArchiveIcon} />
+                  <span>公式note料理特集：</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    onClick={() => handleSelectCategory(PlacePhotoCategory.SIGNATURE)}
-                    className="text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors"
-                  >
-                    定番ランチメニュー（5品）
-                  </button>
-                  <button
-                    onClick={() => handleSelectCategory(PlacePhotoCategory.SEAFOOD)}
-                    className="text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors"
-                  >
-                    お刺身・海山の幸（24品）
-                  </button>
-                  <button
-                    onClick={() => handleSelectCategory(PlacePhotoCategory.GRILLED_FISH)}
-                    className="text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors"
-                  >
-                    旬の焼き魚（4品）
-                  </button>
-                  <button
-                    onClick={() => handleSelectCategory(PlacePhotoCategory.TEMPURA_FRY)}
-                    className="text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors"
-                  >
-                    天ぷら・フライ（38品）
-                  </button>
-                  <button
-                    onClick={() => handleSelectCategory(PlacePhotoCategory.TOMATO)}
-                    className="text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors"
-                  >
-                    とまと料理（4品）
-                  </button>
-                  <button
-                    onClick={() => handleSelectCategory(PlacePhotoCategory.MEAT_LOWTEMP)}
-                    className="text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors"
-                  >
-                    低温火入の肉料理（21品）
-                  </button>
-                  <button
-                    onClick={() => handleSelectCategory(PlacePhotoCategory.NOODLES)}
-                    className="text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors"
-                  >
-                    特製 麺料理（11品）
-                  </button>
+                <div className={categoryFilterClasses.quickArchiveLinks}>
+                  {noteArchiveCategories.map(({ category, count }) => (
+                    <button
+                      key={category}
+                      type="button"
+                      onClick={() => handleSelectCategory(category)}
+                      className={categoryFilterClasses.quickArchiveButton}
+                    >
+                      <CategoryIcon
+                        category={category}
+                        size={13}
+                        className={categoryFilterClasses.quickArchiveIcon}
+                      />
+                      <span>{GalleryService.getCategoryLabel(category)}（{count}品）</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -386,6 +404,7 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                   onClick={() => {
                     setSelectedCategory(PlacePhotoCategory.ALL);
                     setSelectedSubCategory('ALL');
+                    setSelectedSeason(DishSeason.ALL);
                     setSearchQuery('');
                   }}
                   className={AppTheme.getButtonClass('outline')}
@@ -411,8 +430,8 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                       />
 
                       {/* 特選・カテゴリラベル */}
-                      <div className={`absolute top-3 left-3 bg-black/75 backdrop-blur-sm text-white text-[11px] px-2.5 py-1 ${AppTheme.rounded.sm} flex items-center gap-1 border border-white/10 font-serif`}>
-                        <Sparkles size={11} className="text-[#c5a059]" />
+                      <div className={categoryFilterClasses.cardBadge}>
+                        <CategoryIcon category={photo.category} size={12} className={categoryFilterClasses.cardBadgeIcon} />
                         <span>{photo.subCategory || GalleryService.getCategoryLabel(photo.category)}</span>
                       </div>
 
@@ -443,12 +462,11 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                         <p className={cardClasses.description}>
                           {photo.description}
                         </p>
-                        {/* ゼロピル原則に基づくインライン素材・技法メタデータ */}
-                        {photo.tags.length > 0 && (
-                          <p className="text-[11px] font-serif text-[#9e7e3e] mb-3 truncate">
-                            {photo.tags.slice(0, 3).join(' · ')}
-                          </p>
-                        )}
+                        {/* ゼロピル原則に基づくインライン季節・素材メタデータ */}
+                        <p className="text-[11px] font-serif text-[#9e7e3e] mb-3 truncate">
+                          <span className={seasonClasses.cardSeasonInline}>旬：{photo.seasonLabel}</span>
+                          {photo.tags.length > 0 && ` · ${photo.tags.slice(0, 3).join(' · ')}`}
+                        </p>
                       </div>
 
                       <div className={cardClasses.footer}>
@@ -493,6 +511,7 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                 onClick={() => {
                   setSelectedCategory(PlacePhotoCategory.ALL);
                   setSelectedSubCategory('ALL');
+                  setSelectedSeason(DishSeason.ALL);
                   setSearchQuery('');
                 }}
                 className={AppTheme.getButtonClass('outline')}
@@ -508,51 +527,6 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
             />
           )
         )}
-
-        {/* かいね自慢の看板料理ピックアップ */}
-        <div className={`bg-[#fafaf7] border border-[#e7e5e4] p-6 md:p-8 ${AppTheme.rounded.sm} mt-8`}>
-          <div className="text-center mb-6">
-            <h3 className="text-xl font-serif font-bold text-[#1a1a1a] mb-2">
-              名物のお料理・お品書き
-            </h3>
-            <p className="text-xs text-[#6b7280] font-serif">
-              厳選された仕込みと職人の技術が光る定番の逸品
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {signatureDishes.map((dish, idx) => (
-              <div key={idx} className={`bg-white p-5 ${AppTheme.rounded.sm} border border-[#e7e5e4] ${AppTheme.shadows.sm}`}>
-                <div className="flex items-baseline justify-between mb-2">
-                  <h4 className="font-serif font-bold text-sm text-[#1a1a1a]">
-                    {dish.name}
-                  </h4>
-                  <span className="font-serif font-bold text-xs text-[#2c3e50] whitespace-nowrap ml-2">
-                    {dish.price}
-                  </span>
-                </div>
-                <div className="w-8 h-0.5 bg-[#c5a059] mb-2.5"></div>
-                <p className="text-xs font-serif text-[#4b5563] leading-relaxed">
-                  {dish.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 下部案内テキスト */}
-        <div className="mt-14 pt-8 border-t border-[#e7e5e4] text-center">
-          <p className="font-serif text-[#4b5563] text-sm leading-loose max-w-xl mx-auto mb-6">
-            割烹食堂かいねでは、四季折々の食材と丁寧な仕込みにこだわり、<br className="hidden sm:inline" />
-            訪れるたびに心に残る一皿をお届けしております。
-          </p>
-          <a
-            href="#menu"
-            className={AppTheme.getButtonClass('primary')}
-          >
-            <span>お品書き（メニュー）を見る</span>
-          </a>
-        </div>
       </div>
 
       {/* 料理写真拡大・詳細モーダル */}

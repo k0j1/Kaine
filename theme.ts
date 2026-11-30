@@ -130,13 +130,46 @@ export class AppTheme {
   }
 
   /**
-   * ギャラリー用フィルタータブ（ピル型を使わない和モダン矩形タブ）のスタイルクラスを返すOOPヘルパー
+   * ギャラリー用フィルタータブ（ピル型を使わない和モダン矩形タブ・アイコン付き1行表示）のスタイルクラスを返すOOPヘルパー
    */
   public static getFilterTabClass(isActive: boolean): string {
-    const base = `px-4 py-2 ${this.rounded.sm} text-xs md:text-sm font-serif whitespace-nowrap shrink-0 transition-all duration-200 border`;
+    const base = `inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 ${this.rounded.sm} text-xs md:text-sm font-serif whitespace-nowrap shrink-0 transition-all duration-200 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a059]`;
     return isActive
       ? `${base} bg-[#1a1a1a] text-white border-[#1a1a1a] font-bold ${this.shadows.sm}`
       : `${base} bg-[#fafaf7] text-[#4b5563] border-[#e7e5e4] hover:border-[#c5a059] hover:text-[#1a1a1a]`;
+  }
+
+  /**
+   * カテゴリフィルタータブ内アイコン・件数・公式noteクイック選択バー用のスタイルクラスを返すOOPヘルパー
+   */
+  public static getCategoryFilterClasses(): {
+    tabIcon: (isActive: boolean) => string;
+    tabCount: (isActive: boolean) => string;
+    quickArchiveWrapper: string;
+    quickArchiveHeader: string;
+    quickArchiveLinks: string;
+    quickArchiveButton: string;
+    quickArchiveIcon: string;
+    cardBadge: string;
+    cardBadgeIcon: string;
+    modalBadge: string;
+    modalBadgeIcon: string;
+  } {
+    return {
+      tabIcon: (isActive: boolean) =>
+        `shrink-0 transition-colors ${isActive ? 'text-[#e6c887]' : 'text-[#9e7e3e]'}`,
+      tabCount: (isActive: boolean) =>
+        `text-[11px] tabular-nums ${isActive ? 'text-[#e6c887]' : 'text-[#9ca3af]'}`,
+      quickArchiveWrapper: `bg-[#fafaf7] border border-[#e7e5e4] ${this.rounded.sm} px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs font-serif`,
+      quickArchiveHeader: 'flex items-center gap-2 text-[#4b5563]',
+      quickArchiveLinks: 'flex flex-wrap items-center gap-x-4 gap-y-2',
+      quickArchiveButton: 'inline-flex items-center gap-1 text-[#2c3e50] hover:text-[#c5a059] font-bold underline underline-offset-4 transition-colors whitespace-nowrap',
+      quickArchiveIcon: 'text-[#c5a059] shrink-0',
+      cardBadge: `absolute top-3 left-3 bg-black/75 backdrop-blur-sm text-white text-[11px] px-2.5 py-1 ${this.rounded.sm} flex items-center gap-1 border border-white/10 font-serif`,
+      cardBadgeIcon: 'text-[#c5a059] shrink-0',
+      modalBadge: `absolute bottom-3 left-3 bg-black/75 backdrop-blur-sm text-white text-xs px-2.5 py-1 ${this.rounded.sm} flex items-center gap-1.5 border border-white/20 font-serif`,
+      modalBadgeIcon: 'text-[#c5a059] shrink-0'
+    };
   }
 
   /**
@@ -434,6 +467,65 @@ export class AppTheme {
       instagramButton: `inline-flex items-center gap-1 xl:gap-1.5 border border-[#2c3e50] text-[#2c3e50] hover:bg-[#2c3e50] hover:text-white px-2 xl:px-3.5 py-1.5 ${this.rounded.sm} text-[11px] xl:text-xs font-serif transition-colors whitespace-nowrap shrink-0`,
       mobileActionsGroup: 'lg:hidden flex items-center gap-2 shrink-0',
       mobileLightpaperButton: `min-h-[36px] px-2.5 py-1.5 text-[#4b5563] hover:text-[#1a1a1a] border border-[#d6d3d1] hover:border-[#c5a059] ${this.rounded.sm} text-[11px] font-serif inline-flex items-center gap-1 whitespace-nowrap transition-colors`
+    };
+  }
+
+  /**
+   * 季節（春夏秋冬・通年）フィルターバーおよび季節ガイドバナー用のスタイルクラスを返すOOPヘルパー
+   * 和の伝統色（桜・浅葱・紅葉・勝色・金茶）を控えめに調和させ、WCAG AAコントラストを保証します。
+   */
+  public static getSeasonFilterClasses(): {
+    wrapper: string;
+    headerRow: string;
+    headingLabel: string;
+    headingNote: string;
+    tabsScroll: string;
+    tabButton: (seasonKey: string, isActive: boolean) => string;
+    tabCount: (isActive: boolean) => string;
+    guideBanner: string;
+    guideMetaRow: string;
+    guideTitle: string;
+    guideMonths: string;
+    guideDescription: string;
+    cardSeasonInline: string;
+    modalSeasonRow: string;
+    modalSeasonLabel: string;
+    modalSeasonValue: string;
+  } {
+    const activeColors: Record<string, string> = {
+      ALL: 'bg-[#1a1a1a] text-white border-[#1a1a1a]',
+      SPRING: 'bg-[#9b4f5c] text-white border-[#9b4f5c]',
+      SUMMER: 'bg-[#1f5d6b] text-white border-[#1f5d6b]',
+      AUTUMN: 'bg-[#8f4a22] text-white border-[#8f4a22]',
+      WINTER: 'bg-[#2c3e50] text-white border-[#2c3e50]',
+      ALL_SEASON: 'bg-[#7d6229] text-white border-[#7d6229]'
+    };
+
+    return {
+      wrapper: `bg-[#fafaf7] border border-[#e7e5e4] ${this.rounded.sm} p-3.5 sm:p-4 space-y-3`,
+      headerRow: 'flex flex-wrap items-baseline justify-between gap-2',
+      headingLabel: 'text-xs sm:text-sm font-serif font-bold text-[#1a1a1a] tracking-wider flex items-center gap-1.5',
+      headingNote: 'text-[11px] font-serif text-[#6b7280]',
+      tabsScroll: 'flex items-center gap-2 overflow-x-auto pb-1',
+      tabButton: (seasonKey: string, isActive: boolean) => {
+        const base = `min-h-[40px] px-3.5 py-2 ${this.rounded.sm} text-xs sm:text-sm font-serif whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a059]`;
+        if (isActive) {
+          const palette = activeColors[seasonKey] || activeColors.ALL;
+          return `${base} ${palette} font-bold ${this.shadows.sm}`;
+        }
+        return `${base} bg-white text-[#4b5563] border-[#e7e5e4] hover:border-[#c5a059] hover:text-[#1a1a1a]`;
+      },
+      tabCount: (isActive: boolean) =>
+        `text-[11px] tabular-nums ${isActive ? 'text-white/85' : 'text-[#9ca3af]'}`,
+      guideBanner: `pt-3 border-t border-[#e7e5e4] flex flex-col sm:flex-row sm:items-center justify-between gap-2`,
+      guideMetaRow: 'flex flex-wrap items-baseline gap-2',
+      guideTitle: 'text-xs sm:text-sm font-serif font-bold text-[#1a1a1a]',
+      guideMonths: 'text-[11px] font-serif text-[#9e7e3e] font-medium',
+      guideDescription: 'text-xs font-serif text-[#4b5563] leading-relaxed',
+      cardSeasonInline: 'text-[11px] font-serif font-semibold text-[#2c3e50]',
+      modalSeasonRow: 'mb-4 pt-3 border-t border-[#e7e5e4] flex items-center justify-between gap-2 text-xs font-serif',
+      modalSeasonLabel: 'text-[#6b7280]',
+      modalSeasonValue: 'text-[#1a1a1a] font-bold'
     };
   }
 }

@@ -43,6 +43,18 @@ export interface MediaLink {
 }
 
 /**
+ * 割烹食堂かいね 料理の旬・季節分類（春夏秋冬・通年）
+ */
+export enum DishSeason {
+  ALL = 'ALL',               // すべての季節
+  SPRING = 'SPRING',         // 春（3月〜5月）
+  SUMMER = 'SUMMER',         // 夏（6月〜8月）
+  AUTUMN = 'AUTUMN',         // 秋（9月〜11月）
+  WINTER = 'WINTER',         // 冬（12月〜2月）
+  ALL_SEASON = 'ALL_SEASON'  // 通年・定番
+}
+
+/**
  * 割烹食堂かいね 料理写真のカテゴリ分類
  */
 export enum PlacePhotoCategory {
@@ -50,7 +62,11 @@ export enum PlacePhotoCategory {
   SIGNATURE = 'SIGNATURE',   // 名物定食（鶏かつ・レバかつ等）
   SEAFOOD = 'SEAFOOD',       // 鮮魚・お造り・海鮮丼
   GRILLED_FISH = 'GRILLED_FISH', // 旬の焼き魚（公式note連載）
+  SIMMERED = 'SIMMERED',         // 煮付け・煮込み料理（公式note連載）
   TEMPURA_FRY = 'TEMPURA_FRY',   // 天ぷら・フライ・揚げ物（公式note連載）
+  SHIRAKO = 'SHIRAKO',           // 白子料理（公式note連載）
+  ANKOU = 'ANKOU',               // 鮟鱇(あんこう)料理（公式note連載）
+  EGG = 'EGG',                   // 玉子・卵料理（公式note連載）
   TOMATO = 'TOMATO',         // とまと料理（公式note連載）
   SEASONAL = 'SEASONAL',     // 季節の土鍋ご飯・旬の一皿・椀物
   MEAT_LOWTEMP = 'MEAT_LOWTEMP', // 低温火入の肉料理（公式note連載）
@@ -68,6 +84,7 @@ export interface PlacePhoto {
   title: string;
   category: PlacePhotoCategory;
   subCategory?: string;
+  seasons?: DishSeason[];
   imageUrl: string;
   altImageUrl?: string;
   thumbnailUrl?: string;

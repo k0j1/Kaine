@@ -1,5 +1,6 @@
-import { PlacePhoto, PlacePhotoCategory } from '../types';
+import { DishSeason, PlacePhoto, PlacePhotoCategory } from '../types';
 import { PLACE_PHOTOS, GOOGLE_MAPS_LOCATION_URL } from '../constants';
+import { SeasonClassifierService } from './seasonClassifierService';
 
 /**
  * 料理写真ドメインモデルクラス (OOP)
@@ -79,6 +80,22 @@ export class PhotoItemModel {
     return [...this._data.tags];
   }
 
+  public get seasons(): DishSeason[] {
+    return SeasonClassifierService.resolveSeasons(this._data);
+  }
+
+  public get seasonLabel(): string {
+    return SeasonClassifierService.formatSeasonSummary(this.seasons);
+  }
+
+  /**
+   * 指定された季節区分に合致するかどうか判定するビジネスメソッド
+   */
+  public matchesSeason(season: DishSeason): boolean {
+    if (season === DishSeason.ALL) return true;
+    return this.seasons.includes(season);
+  }
+
   /**
    * 検索クエリに合致するかどうか判定するビジネスメソッド
    */
@@ -143,23 +160,44 @@ export class GalleryService {
   }
 
   /**
-   * カテゴリとサブカテゴリ、検索クエリによるフィルタリング
+   * カテゴリ・サブカテゴリ・季節（春夏秋冬）・検索クエリによる複合フィルタリング
    */
   public filterPhotos(
     category: PlacePhotoCategory,
     query: string = '',
-    subCategory: string = 'ALL'
+    subCategory: string = 'ALL',
+    season: DishSeason = DishSeason.ALL
   ): PhotoItemModel[] {
     try {
       return this.photos.filter(photo => {
         const matchesCategory = category === PlacePhotoCategory.ALL || photo.category === category;
         const matchesSub = subCategory === 'ALL' || photo.subCategory === subCategory;
+        const matchesSeason = photo.matchesSeason(season);
         const matchesSearch = photo.matchesQuery(query);
-        return matchesCategory && matchesSub && matchesSearch;
+        return matchesCategory && matchesSub && matchesSeason && matchesSearch;
       });
     } catch (err) {
       console.error('写真フィルタリング処理中にエラーが発生しました:', err);
       return [...this.photos];
+    }
+  }
+
+  /**
+   * 季節（春夏秋冬・通年）ごとの該当料理件数を取得
+   */
+  public getSeasonCount(
+    season: DishSeason,
+    category: PlacePhotoCategory = PlacePhotoCategory.ALL
+  ): number {
+    try {
+      return this.photos.filter(photo => {
+        const matchesCategory = category === PlacePhotoCategory.ALL || photo.category === category;
+        const matchesSeason = photo.matchesSeason(season);
+        return matchesCategory && matchesSeason;
+      }).length;
+    } catch (err) {
+      console.error('季節別料理件数の取得に失敗しました:', err);
+      return 0;
     }
   }
 
@@ -177,7 +215,11 @@ export class GalleryService {
         PlacePhotoCategory.NOODLES,
         PlacePhotoCategory.SEAFOOD,
         PlacePhotoCategory.GRILLED_FISH,
+        PlacePhotoCategory.SIMMERED,
         PlacePhotoCategory.TEMPURA_FRY,
+        PlacePhotoCategory.SHIRAKO,
+        PlacePhotoCategory.ANKOU,
+        PlacePhotoCategory.EGG,
         PlacePhotoCategory.TOMATO,
         PlacePhotoCategory.SEASONAL,
         PlacePhotoCategory.ALACARTE,
@@ -231,34 +273,42 @@ export class GalleryService {
   }
 
   /**
-   * カテゴリ表示名の多言語・和名マップ
+   * カテゴリ表示名の多言語・和名マップ（全カテゴリ4文字以内で簡潔に表現）
    */
   public static getCategoryLabel(category: PlacePhotoCategory): string {
     switch (category) {
       case PlacePhotoCategory.ALL:
         return 'すべて';
       case PlacePhotoCategory.SIGNATURE:
-        return '定番ランチ・名物定食';
+        return '定番定食';
       case PlacePhotoCategory.SEAFOOD:
-        return '旬の海鮮・刺身';
+        return 'お刺身';
       case PlacePhotoCategory.GRILLED_FISH:
-        return '旬の焼き魚';
+        return '焼き魚';
+      case PlacePhotoCategory.SIMMERED:
+        return '煮込み';
       case PlacePhotoCategory.TEMPURA_FRY:
-        return '天ぷら・フライ';
+        return '揚げ物';
+      case PlacePhotoCategory.SHIRAKO:
+        return '白子料理';
+      case PlacePhotoCategory.ANKOU:
+        return 'あんこう';
+      case PlacePhotoCategory.EGG:
+        return '玉子料理';
       case PlacePhotoCategory.TOMATO:
-        return 'とまと料理';
+        return 'とまと';
       case PlacePhotoCategory.SEASONAL:
-        return '季節の土鍋・椀物';
+        return '季節椀物';
       case PlacePhotoCategory.MEAT_LOWTEMP:
-        return '低温火入の肉料理';
+        return '肉料理';
       case PlacePhotoCategory.NOODLES:
-        return '特製 麺料理';
+        return '麺料理';
       case PlacePhotoCategory.ALACARTE:
-        return '割烹一品・酒菜';
+        return '一品料理';
       case PlacePhotoCategory.SAKE:
         return '厳選地酒';
       case PlacePhotoCategory.INTERIOR:
-        return '店舗空間・お席';
+        return '店内空間';
       default:
         return 'その他';
     }

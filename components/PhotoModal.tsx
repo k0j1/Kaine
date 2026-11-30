@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Sparkles, ExternalLink, Images } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ExternalLink, Images } from 'lucide-react';
 import { PhotoItemModel, GalleryService } from '../services/galleryService';
+import { CategoryIcon } from './CategoryIcon';
 import { ResilientImage } from './ResilientImage';
 import { ImageAltService } from '../services/imageAltService';
 import { AppTheme } from '../theme';
@@ -70,6 +71,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
   if (!photo) return null;
 
   const displayImageUrl = showAltImage && photo.altImageUrl ? photo.altImageUrl : photo.imageUrl;
+  const seasonClasses = AppTheme.getSeasonFilterClasses();
 
   return (
     <div
@@ -124,8 +126,8 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
             />
 
             {/* かいねお料理出典ラベル */}
-            <div className={`absolute bottom-3 left-3 bg-black/75 backdrop-blur-sm text-white text-xs px-2.5 py-1 ${AppTheme.rounded.sm} flex items-center gap-1.5 border border-white/20 font-serif`}>
-              <Sparkles size={12} className="text-[#c5a059]" />
+            <div className={AppTheme.getCategoryFilterClasses().modalBadge}>
+              <CategoryIcon category={photo.category} size={13} className={AppTheme.getCategoryFilterClasses().modalBadgeIcon} />
               <span>{photo.subCategory || GalleryService.getCategoryLabel(photo.category)}</span>
             </div>
 
@@ -164,6 +166,12 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
               <p className="text-sm font-serif text-[#4b5563] leading-relaxed mb-6">
                 {photo.description}
               </p>
+
+              {/* 旬の季節表示 */}
+              <div className={seasonClasses.modalSeasonRow}>
+                <span className={seasonClasses.modalSeasonLabel}>旬・季節区分</span>
+                <span className={seasonClasses.modalSeasonValue}>{photo.seasonLabel}</span>
+              </div>
 
               {/* ゼロピル原則に沿ったクリーンな素材・技法メタデータ */}
               {photo.tags.length > 0 && (

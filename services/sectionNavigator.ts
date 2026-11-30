@@ -52,8 +52,8 @@ export class SectionNavigator {
     { id: 'hero', label: 'トップ画面', shortLabel: 'トップ', description: '本日のランダム料理・ご案内' },
     { id: 'concept', label: 'かいねのこだわり（note）', shortLabel: 'こだわり', description: '店名の由来と5つの料理哲学' },
     { id: 'menu', label: 'お品書き', shortLabel: 'お品書き', description: 'ランチ定食・会席・一品料理' },
-    { id: 'gallery', label: 'お料理ギャラリー', shortLabel: '料理写真', description: '実写特選＆公式note全111品' },
-    { id: 'media', label: '掲載情報・公式note', shortLabel: '掲載・note', description: 'note全8記事・食べログ・SNS' },
+    { id: 'gallery', label: 'お料理ギャラリー', shortLabel: '料理写真', description: '春夏秋冬別・公式note含む全139品' },
+    { id: 'media', label: '掲載情報・公式note', shortLabel: '掲載・note', description: 'note全12記事・食べログ・SNS' },
     { id: 'access', label: 'アクセス・駐車場案内', shortLabel: 'アクセス', description: '店舗地図と全10台駐車場図' },
     { id: 'info', label: '店舗情報・お問い合わせ', shortLabel: '店舗情報', description: '営業時間・定休日・電話番号' }
   ] as const;

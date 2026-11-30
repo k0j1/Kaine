@@ -1,7 +1,7 @@
 
 import { MenuCategory, MenuSectionData, MediaLink, PlacePhoto, PlacePhotoCategory, LightpaperSection, CommitmentPillar } from './types';
 
-export const APP_VERSION = "1.0.20";
+export const APP_VERSION = "1.0.25";
 export const SITE_NAME = "割烹食堂かいね";
 export const SITE_SUBTITLE = "Kappo Shokudo Kaine";
 
@@ -17,8 +17,16 @@ export const NOTE_LUNCH_ARTICLE_URL = "https://note.com/firm_emu2667/n/n6fd871f5
 export const NOTE_SASHIMI_ARTICLE_URL = "https://note.com/firm_emu2667/n/na6fd74ed8939";
 // 公式note記事リンク（焼き魚・全4品）
 export const NOTE_GRILLED_FISH_ARTICLE_URL = "https://note.com/firm_emu2667/n/na9069131b4d1";
+// 公式note記事リンク（煮付け／煮込み料理・全11品）
+export const NOTE_SIMMERED_ARTICLE_URL = "https://note.com/firm_emu2667/n/nb986a10cd87f";
 // 公式note記事リンク（天ぷら／フライ・全38品）
 export const NOTE_TEMPURA_ARTICLE_URL = "https://note.com/firm_emu2667/n/n4448391c9159";
+// 公式note記事リンク（白子料理・全8品）
+export const NOTE_SHIRAKO_ARTICLE_URL = "https://note.com/firm_emu2667/n/n7c9c27db82eb";
+// 公式note記事リンク（鮟鱇(あんこう)料理・全3品）
+export const NOTE_ANKOU_ARTICLE_URL = "https://note.com/firm_emu2667/n/ncd9b4aeba595";
+// 公式note記事リンク（玉子／卵料理・全6品）
+export const NOTE_EGG_ARTICLE_URL = "https://note.com/firm_emu2667/n/nce2e3152c4b5";
 // 公式note記事リンク（とまと料理・全4品）
 export const NOTE_TOMATO_ARTICLE_URL = "https://note.com/firm_emu2667/n/n424f9123c3ae";
 // 公式note記事リンク（低温火入の肉料理・全21品）
@@ -236,12 +244,44 @@ export const MEDIA_LINKS: MediaLink[] = [
     tags: ['鮎の塩焼き', '真鯵', '生鰊塩糀漬け焼き', 'ムラソイ姿焼き']
   },
   {
+    id: 'note-simmered',
+    siteName: '公式 note「煮付け／煮込み料理」',
+    description: '無水仕立ての「銀鱈煮付け」「鮪の目玉煮付け」、30時間火入れの「鰤大根」から、塩ホルモン煮込み・和牛すじどて煮・2日炊き豚バラ軟骨角煮・豚すね肉煮込み・鶏手羽とろガーリックトマト煮まで全11品をご紹介。',
+    url: NOTE_SIMMERED_ARTICLE_URL,
+    image: 'https://assets.st-note.com/production/uploads/images/342982353/rectangle_large_type_2_1b75f2734da4d7a644f8bbaef646a10c.png?fit=bounds&quality=85&width=1280',
+    tags: ['無水 銀鱈煮付け', '30時間火入 鰤大根', '和牛すじ・ホルモン煮込', '豚バラ軟骨角煮']
+  },
+  {
     id: 'note-tempura',
     siteName: '公式 note「天ぷら／フライ」',
     description: '瀬戸内・広島産牡蠣フライ＆特製半熟タルタル、白子・真鯛鱗揚げ・穴子天丼・目光天丼・鰈唐揚げ・旬の山菜や四季野菜天ぷら、アイス・バナナ・無花果の甘味天ぷらまで全38品の揚げ物アーカイブ。',
     url: NOTE_TEMPURA_ARTICLE_URL,
     image: 'https://assets.st-note.com/img/1795655048-81e7ihdcPGkuO3Ug2KjNsy5Y.png',
     tags: ['牡蠣フライ・半熟タルタル', '真鯛鱗揚げ', '穴子・目光天丼', '旬野菜＆甘味天ぷら']
+  },
+  {
+    id: 'note-shirako',
+    siteName: '公式 note「白子料理」',
+    description: 'ぷりぷりで口の中でとろりと濃厚な旨味が溢れる白子料理。白子ぽん酢・松前焼き・天ぷら・酒蒸し・みぞれ鍋から、白子と牡蠣のクリームグラタン、白子香味フライ、鰆の白子まで全8品をご紹介。',
+    url: NOTE_SHIRAKO_ARTICLE_URL,
+    image: 'https://assets.st-note.com/production/uploads/images/342292171/rectangle_large_type_2_94607ca55b50f2cffaea46bc6f8a118a.png?fit=bounds&quality=85&width=1280',
+    tags: ['白子ぽん酢・松前焼き', '白子と牡蠣グラタン', '白子香味フライ', '鰆の白子']
+  },
+  {
+    id: 'note-ankou',
+    siteName: '公式 note「鮟鱇(あんこう)料理」',
+    description: '亡き親方より受け継ぎ進化させてきた冬自慢の「鮟鱇鍋 〜辛味噌仕立て〜」、玉酒に漬けじっくり蒸し上げた濃厚な「あん肝」、アラ辛味噌煮・西京焼き・肝の塩辛・胃袋チャンジャの4点盛り「鮟鱇三昧定食」の全3品をご紹介。',
+    url: NOTE_ANKOU_ARTICLE_URL,
+    image: 'https://assets.st-note.com/production/uploads/images/342962029/rectangle_large_type_2_7c78cd6ceb3b105e003f8406a3a453c2.png?fit=bounds&quality=85&width=1280',
+    tags: ['鮟鱇鍋・辛味噌仕立て', '玉酒蒸しあん肝', '鮟鱇三昧定食', '冬の味覚']
+  },
+  {
+    id: 'note-egg',
+    siteName: '公式 note「玉子／卵料理」',
+    description: '明太チーズだし巻き玉子、しらすとツナ梅銀餡オムライス、特製ツナと玉子ピリ辛餡掛け米麺、白子チーズクリームと生海苔オムライス、真鱈親子丼、公魚（わかさぎ）の柳川鍋の全6品をご紹介。',
+    url: NOTE_EGG_ARTICLE_URL,
+    image: 'https://assets.st-note.com/img/1796045847-4HUmMXoCjS7Va5ETv8wRJhN9.png',
+    tags: ['明太チーズだし巻き', '梅銀餡オムライス', '真鱈親子丼', 'わかさぎ柳川鍋']
   },
   {
     id: 'note-tomato',
@@ -1927,6 +1967,440 @@ export const PLACE_PHOTOS: PlacePhoto[] = [
     sourceArticleUrl: NOTE_TEMPURA_ARTICLE_URL,
     sourceArticleTitle: '【割烹食堂かいね】天ぷら／フライ',
     tags: ['いちじく', '無花果', '天ぷら', '甘味']
+  },
+  // =========================================================================
+  // 公式note「【割烹食堂かいね】白子料理」全8品
+  // https://note.com/firm_emu2667/n/n7c9c27db82eb
+  // =========================================================================
+  // --- 和の定番 (5品) ---
+  {
+    id: 'note-shirako-1',
+    title: '白子ぽん酢',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '和の定番',
+    imageUrl: 'https://assets.st-note.com/img/1777730590-WZUCsIo7SngMdv5t2VFh6xJK.png',
+    description: 'ぷりぷりで口の中でとろりと濃厚な旨味が溢れる魅力の白子。さっぱりとしたぽん酢で白子本来の甘みととろける食感を真っ直ぐに味わえる定番の一品です。',
+    price: '定番 白子料理',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    featured: true,
+    tags: ['白子', '白子ぽん酢', '冬の味覚', '酒菜']
+  },
+  {
+    id: 'note-shirako-2',
+    title: '白子松前焼き',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '和の定番',
+    imageUrl: 'https://assets.st-note.com/img/1777730693-CzHIw3UkXQq1O4f8pgFGyP2d.png',
+    description: '昆布の上でじっくりと香ばしく焼き上げる白子松前焼き。昆布の豊かな旨味が移った白子は、外は香ばしく中はとろりと濃厚で、日本酒との相性も抜群です。',
+    price: '昆布香る 焼き白子',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    tags: ['白子', '松前焼き', '昆布焼き', '日本酒の肴']
+  },
+  {
+    id: 'note-shirako-3',
+    title: '白子天ぷら',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '和の定番',
+    imageUrl: 'https://assets.st-note.com/img/1777730745-WKjioJQVCGhTaBfz2Aepxvt5.png',
+    description: '軽やかな衣でカラッと揚げた白子天ぷら。サクッとした歯触りの直後に、熱々でクリーミーな白子の濃厚な旨味が口いっぱいに広がります。',
+    price: 'サクとろ 白子天ぷら',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    tags: ['白子', '白子天ぷら', '揚げたて', '冬の味覚']
+  },
+  {
+    id: 'note-shirako-4',
+    title: '白子酒蒸し',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '和の定番',
+    imageUrl: 'https://assets.st-note.com/img/1777730794-2ercwByVJQRSK5L1pYObkMDx.png',
+    description: 'お酒の芳醇な香りを纏わせながらふっくらと蒸し上げた白子酒蒸し。雑味のない上品な甘みと、舌の上でほどける優しい口当たりが魅力の割烹仕立てです。',
+    price: '上品な 割烹酒蒸し',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    tags: ['白子', '酒蒸し', '割烹仕立て']
+  },
+  {
+    id: 'note-shirako-5',
+    title: '白子みぞれ鍋',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '和の定番',
+    imageUrl: 'https://assets.st-note.com/img/1777730835-DlZsnE1gtKJ7iMqb4OCTmR8G.png',
+    description: 'たっぷりの大根おろしと出汁で白子を温かに炊き上げる白子みぞれ鍋。濃厚な白子の旨味をみぞれの優しい口当たりが包み込む、心まで温まる逸品です。',
+    price: '温まる 冬のみぞれ鍋',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    tags: ['白子', 'みぞれ鍋', '大根おろし', '出汁鍋']
+  },
+  // --- 創作白子 (2品) ---
+  {
+    id: 'note-shirako-6',
+    title: '白子と牡蠣のクリームグラタン',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '創作白子',
+    imageUrl: 'https://assets.st-note.com/img/1777735312-Tv1IoV4xjY2hRMyKFWSJH3U7.png',
+    description: '出汁で炊いて旨味を増した白子を裏ごしし、オイル煮にした牡蠣と生クリームベースの濃厚クリームソースで練り上げて仕上げています。白子と牡蠣の旨味が凝縮した、日本酒の肴にもおすすめの逸品です。',
+    price: '白子＆牡蠣 濃厚グラタン',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    featured: true,
+    tags: ['白子', 'オイル煮', '牡蠣', '生クリーム', 'クリームグラタン']
+  },
+  {
+    id: 'note-shirako-7',
+    title: '白子香味フライ 〜白子レモンチーズタルタル〜',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '創作白子',
+    imageUrl: 'https://assets.st-note.com/img/1795933989-mYO9L6I415A2utJTdqxM3aX8.png',
+    description: 'パン粉には2種類の香草やスパイスとニンニクを使用。出汁を摂った白子の裏漉しとチーズ・バター・マヨネーズ・玉ねぎの甘酢漬けを加えた、濃厚な白子のタルタルを添えて仕上げました。',
+    price: '白子レモンチーズタルタル添え',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    featured: true,
+    tags: ['香草パン粉', 'スパイス', '白子タルタル', 'チーズ', '玉ねぎ甘酢漬け']
+  },
+  // --- 旬の希少白子 (1品) ---
+  {
+    id: 'note-shirako-8',
+    title: '鰆（さわら）の白子',
+    category: PlacePhotoCategory.SHIRAKO,
+    subCategory: '旬の希少白子',
+    imageUrl: 'https://assets.st-note.com/img/1795484182-HU1ubpmWVgt2Mq7DGwz5IxR0.png',
+    description: '濃厚でクリーミーな鰆（さわら）の白子。白子ポン酢、または香ばしい炙り焼きでご提供します。',
+    price: 'ポン酢 または 炙り焼き',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 白子料理特集',
+    sourceArticleUrl: NOTE_SHIRAKO_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】白子料理',
+    tags: ['さわら白子', '白子ぽん酢', '白子炙り']
+  },
+  // =========================================================================
+  // 公式note「【割烹食堂かいね】玉子／卵料理」全6品
+  // https://note.com/firm_emu2667/n/nce2e3152c4b5
+  // =========================================================================
+  // --- だし巻き玉子 (1品) ---
+  {
+    id: 'note-egg-1',
+    title: '明太チーズだし巻き玉子',
+    category: PlacePhotoCategory.EGG,
+    subCategory: 'だし巻き玉子',
+    imageUrl: 'https://assets.st-note.com/img/1775694414-vBpsSZ5j9X8M4f1azR7crxhb.png',
+    description: '特製のだし巻き玉子に、たっぷりのチーズソースと自家製の明太子を乗せて仕上げました。',
+    price: '自家製明太子＆チーズソース',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 玉子／卵料理特集',
+    sourceArticleUrl: NOTE_EGG_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】玉子／卵料理',
+    featured: true,
+    tags: ['明太チーズだし巻き玉子', 'だし巻き玉子', '自家製明太子', 'チーズソース']
+  },
+  // --- 玉子餡かけ (3品) ---
+  {
+    id: 'note-egg-2',
+    title: 'しらすとツナ 梅銀餡オムライス',
+    category: PlacePhotoCategory.EGG,
+    subCategory: '玉子餡かけ',
+    imageUrl: 'https://assets.st-note.com/img/1796045847-4HUmMXoCjS7Va5ETv8wRJhN9.png',
+    description: '特製のツナとパセリ、人参、ニラを胡麻と醤油で香りを引き立たせたご飯に半熟に仕上げた玉子を乗せ、しらすとブロッコリー、生麩と叩いた梅を加えた銀餡をたっぷりとかけています。天に山葵を添えて。',
+    price: '半熟玉子＆梅銀餡',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 玉子／卵料理特集',
+    sourceArticleUrl: NOTE_EGG_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】玉子／卵料理',
+    featured: true,
+    tags: ['しらす', '自家製ツナ', '半熟玉子', '梅銀餡', '生麩']
+  },
+  {
+    id: 'note-egg-3',
+    title: '特製ツナと玉子ピリ辛餡掛け米麺',
+    category: PlacePhotoCategory.EGG,
+    subCategory: '玉子餡かけ',
+    imageUrl: 'https://assets.st-note.com/img/1796046106-lpcP9VYGxDwZfi2v1UOdAMRW.png',
+    description: '魚の旨味たっぷり自家製ツナと出汁、玉子と辛味を加えて餡掛けに。割り出汁をかけてスープ仕立てで食べるのもおすすめです。',
+    price: '割り出汁付 ピリ辛餡掛け',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 玉子／卵料理特集',
+    sourceArticleUrl: NOTE_EGG_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】玉子／卵料理',
+    tags: ['自家製ツナ', '出汁', '玉子餡掛け', '米麺', '割り出汁']
+  },
+  {
+    id: 'note-egg-4',
+    title: '白子チーズクリームと生海苔オムライス',
+    category: PlacePhotoCategory.EGG,
+    subCategory: '玉子餡かけ',
+    imageUrl: 'https://assets.st-note.com/img/1796046281-dkNszifWcQZEVhp3RXjxCtlI.png',
+    description: '生海苔と醤油がベースの炒めたご飯にとろとろ半熟の玉子。塩出汁の銀餡と白子を加えた濃厚チーズクリームをたっぷりとかけて。カリカリに揚げた生海苔はお好みで砕いてかければ小気味の良い食感と香りがアクセント。',
+    price: '白子チーズクリーム＆生海苔',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 玉子／卵料理特集',
+    sourceArticleUrl: NOTE_EGG_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】玉子／卵料理',
+    featured: true,
+    tags: ['生海苔', '半熟玉子', '塩出汁銀餡', '白子', '濃厚チーズクリーム']
+  },
+  // --- 卵とじ (2品) ---
+  {
+    id: 'note-egg-5',
+    title: '真鱈親子丼',
+    category: PlacePhotoCategory.EGG,
+    subCategory: '卵とじ',
+    imageUrl: 'https://assets.st-note.com/img/1796046628-0f5Qn4WFr3IBT7GLlbzVR1N2.png',
+    description: '真鱈とたらこを合わせた鱈の親子丼。真鱈の卵とじをかけて、天に自家製のたらこの醤油漬けを添えて。優しい味わいの出汁にたらこのアクセントが◎。',
+    price: '真鱈＆自家製たらこ醤油漬け',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 玉子／卵料理特集',
+    sourceArticleUrl: NOTE_EGG_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】玉子／卵料理',
+    featured: true,
+    tags: ['真鱈', 'たらこ', '親子丼', '卵とじ', '自家製醤油漬け']
+  },
+  {
+    id: 'note-egg-6',
+    title: '公魚（わかさぎ）の柳川鍋',
+    category: PlacePhotoCategory.EGG,
+    subCategory: '卵とじ',
+    imageUrl: 'https://assets.st-note.com/img/1796046855-hUXxC0S8dEj7JDNvTKqPrtkg.png',
+    description: '旬のわかさぎを使用した柳川鍋。たっぷりのごぼうと共に特製の胡麻だれを加えた割り下で炊いて、卵とじにして熱々でご提供します。',
+    price: '熱々 旬の柳川鍋',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 玉子／卵料理特集',
+    sourceArticleUrl: NOTE_EGG_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】玉子／卵料理',
+    tags: ['わかさぎ', '公魚', 'ごぼう', '胡麻だれ割り下', '卵とじ']
+  },
+  // =========================================================================
+  // 公式note特集「【割烹食堂かいね】鮟鱇(あんこう)料理」より（全3品）
+  // https://note.com/firm_emu2667/n/ncd9b4aeba595
+  // =========================================================================
+  {
+    id: 'note-ankou-1',
+    title: '鮟鱇(あんこう)鍋 〜辛味噌仕立て〜',
+    category: PlacePhotoCategory.ANKOU,
+    subCategory: '冬の鍋料理',
+    imageUrl: 'https://assets.st-note.com/img/1796047644-0G4PEZxXlvMQ6FIgVL8WiRj1.png',
+    altImageUrl: 'https://assets.st-note.com/img/1777420042-9fXGnZ2rECqHBlg7LhIxjQyt.png',
+    description: '丁寧な下処理で鮟鱇の雑味・臭みを抜き、バターと自家製辛味噌を程よく焦がして香りを立たせたコクのあるピリ辛味噌出汁で炊く冬の自慢の鍋。肝・皮・エラ・ヒレ・胃袋・卵巣・身の「七つ道具」の旨味が凝縮し、旨味たっぷりの出汁で作る〆の雑炊まで絶品。今は亡き親方より受け継ぎ、守り進化させてきた冬を代表する逸品です。',
+    price: '親方直伝 冬の自慢鍋',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 鮟鱇料理特集',
+    sourceArticleUrl: NOTE_ANKOU_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】鮟鱇(あんこう)料理',
+    featured: true,
+    tags: ['鮟鱇鍋', '辛味噌仕立て', '七つ道具', '〆の雑炊', 'コラーゲン豊富']
+  },
+  {
+    id: 'note-ankou-2',
+    title: 'あん肝',
+    category: PlacePhotoCategory.ANKOU,
+    subCategory: '冬の酒菜・珍味',
+    imageUrl: 'https://assets.st-note.com/img/1777730055-hHCxec2UB1Xz8mLZfo0GatQp.png',
+    description: '冬料理の定番・あん肝。薄皮や血合いなど丁寧に下処理を施し、玉酒（酒塩）に漬け込んで臭みを抜き旨味を補い、じっくり時間をかけて蒸し上げます。絶妙な火入れで臭みを感じさせず濃厚かつ上品に仕上げ、自家製の季節ぽん酢（蜜柑ぽん酢など）とともにご提供いたします。',
+    price: '玉酒蒸し・自家製蜜柑ぽん酢',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 鮟鱇料理特集',
+    sourceArticleUrl: NOTE_ANKOU_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】鮟鱇(あんこう)料理',
+    featured: true,
+    tags: ['あん肝', '玉酒蒸し', '自家製蜜柑ぽん酢', '冬料理', '酒菜']
+  },
+  {
+    id: 'note-ankou-3',
+    title: '鮟鱇三昧定食',
+    category: PlacePhotoCategory.ANKOU,
+    subCategory: '昼定食・夜盛り合わせ',
+    imageUrl: 'https://assets.st-note.com/img/1796048306-1QBAXzUMYTWxfHjOK3g2NDts.png',
+    description: '「鮟鱇のアラ ピリ辛味噌煮」「練り胡麻入り西京味噌地に1週間漬け込んだ鮟鱇の身 西京焼き」「塩漬けして寝かせ炙り上げた鮟鱇の肝 塩辛」「じっくり火を通し香味野菜と唐辛子漬けにした鮟鱇の胃袋 チャンジャ」の4点を盛り込んだ贅沢な一膳。お昼は定食で、夜は単品または盛り合わせでご提供いたします。',
+    price: '昼定食・夜盛り合わせ対応',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 鮟鱇料理特集',
+    sourceArticleUrl: NOTE_ANKOU_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】鮟鱇(あんこう)料理',
+    featured: true,
+    tags: ['鮟鱇三昧定食', 'アラ辛味噌煮', '西京焼き', '肝の塩辛', '胃袋チャンジャ']
+  },
+  // =========================================================================
+  // 公式note特集「【割烹食堂かいね】煮付け／煮込み料理」より（全11品・14写真）
+  // https://note.com/firm_emu2667/n/nb986a10cd87f
+  // =========================================================================
+  // --- 魚の煮付け (3品) ---
+  {
+    id: 'note-simmered-1',
+    title: '銀鱈(たら)煮付け',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '魚の煮付け',
+    imageUrl: 'https://assets.st-note.com/img/1796050410-HW74C9UzcyRIdnTxbAsOtQDE.png',
+    altImageUrl: 'https://assets.st-note.com/img/1775643389-kXAL8Ce79DIEFHlGKUqshgBp.png',
+    description: '冬の定番・銀たら。当店の煮魚はすべて無水仕立て。水は一切使わず酒・味醂・醤油・生姜のみで仕上げるためコクがあり、脂の強い魚に合わせて甘みを強め濃いめに煮詰めたとろっと甘辛いタレでご飯がどんどん進みます（別アングルは銀鱈煮付け定食）。',
+    price: '無水仕立て・定食あり',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    featured: true,
+    tags: ['銀鱈', '無水煮付け', '酒・味醂', '甘辛いタレ', '冬の定番']
+  },
+  {
+    id: 'note-simmered-2',
+    title: '鮪(まぐろ)の目玉煮付け',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '魚の煮付け',
+    imageUrl: 'https://assets.st-note.com/img/1796050290-V1lPbnLG0hOHzUCcAENvy2kR.png',
+    altImageUrl: 'https://assets.st-note.com/img/1777737849-Zsjt0Ih1SKkOb2ed7PJzFxgi.png',
+    description: 'DHA・EPA・ビタミンB1・コラーゲンなど栄養豊富な高機能食材・鮪の目玉。アクや臭みを除くため3度に分けて丁寧にお湯に通してぬめりと血を取り除き、甘みを強めにつけたこってり濃厚な煮付けに仕上げました。',
+    price: 'コラーゲン豊富 濃厚煮付け',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    featured: true,
+    tags: ['鮪の目玉', '濃厚煮付け', 'DHA・EPA', 'コラーゲン', '丁寧な下処理']
+  },
+  {
+    id: 'note-simmered-3',
+    title: '鰤(ぶり)大根',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '魚の煮付け',
+    imageUrl: 'https://assets.st-note.com/img/1796051701-whEKbzC0XNAH85kfcQVvmag1.png',
+    altImageUrl: 'https://assets.st-note.com/img/1796051351-NqWtKrASOvpceDGmCT8ZnVQj.png',
+    description: '丁寧に下処理したカブトやカマを2日間休ませながら30時間じっくり火入れし、骨まで食べられるほど柔らかく仕上げた特製ぶり大根。おでん大根も出汁をたっぷり吸ってとろとろ。雑味のないクリアな味噌出汁と濃厚な鰤の旨味が調和します。',
+    price: '30時間火入れ 骨までとろとろ',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    featured: true,
+    tags: ['鰤大根', '30時間火入れ', 'カブト・カマ', '特製味噌出汁', 'おでん大根']
+  },
+  // --- 肉の煮込み (8品) ---
+  {
+    id: 'note-simmered-4',
+    title: '塩ホルモン煮込み',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796050785-tCmVE4fDb20jW6GrSilk59os.png',
+    description: '豚白モツ・牛すじ・牛ホルモン・こんにゃく・玉ねぎを使用。丁寧に下処理した内臓は臭みが一切なく、塩とニンニクベースの出汁でしっかりめの味付けに。余分な脂を取り除いているため脂くどさがなく、ご飯にも酒の肴にも進むおすすめの一品です。',
+    price: '塩＆ニンニク出汁',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    tags: ['塩ホルモン煮込み', '豚白モツ', '牛すじ', 'ニンニク出汁', '酒肴']
+  },
+  {
+    id: 'note-simmered-5',
+    title: 'ニンニク葱塩ホルモン',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796052026-ZD7FfcoMtGrA9I51qpKRk2LN.png',
+    description: '国産豚小腸・大腸・シマチョウ・国産豚足・雷こんにゃく・エリンギに九条ねぎ・長葱・新玉葱・にんにくをふんだんに使用。塩ベースでじっくりコトコト炊き上げ、クリアな味わいながらコクと旨味が際立つ一品です。',
+    price: '九条ねぎ＆新玉葱たっぷり',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    tags: ['ニンニク葱塩ホルモン', '国産豚足', 'シマチョウ', '九条ねぎ', '新玉葱']
+  },
+  {
+    id: 'note-simmered-6',
+    title: '和牛すじニンニク塩煮',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796051250-M0xZgqTPcVSUs41tWJjQfeab.png',
+    description: '国産ニンニクと塩をベースに、和牛のすじをじっくりコトコト出汁で柔らかく濃厚に煮込みました。たっぷりのねぎと香ばしいニンニクチップ、胡麻を散らして仕上げた旨味あふれる一皿です。',
+    price: '国産ニンニク＆和牛すじ',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    tags: ['和牛すじ', 'ニンニク塩煮', '国産ニンニク', 'ニンニクチップ', '出汁煮込み']
+  },
+  {
+    id: 'note-simmered-7',
+    title: '和牛すじどて煮',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796051489-mbsAoBGZl2pJzTFrL6u7KiHS.png',
+    description: '名古屋を代表する郷土料理をかいね流に。一番出汁をしっかり効かせ、味噌と醤油を加えて甘辛く炊き上げました。とろとろに煮込んだ和牛すじの濃厚な味わいはご飯にもお酒にも相性抜群です。',
+    price: '出汁効く甘辛味噌仕立て',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    tags: ['和牛すじどて煮', '甘辛味噌', '出汁仕立て', 'とろとろ牛すじ', '名古屋郷土料理']
+  },
+  {
+    id: 'note-simmered-8',
+    title: '豚バラと軟骨角煮 味付半熟玉子',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796050944-r8K2vYf57x04Zakib9M1p6Co.png',
+    description: '豚バラと軟骨をまる2日かけてじっくりと甘辛く炊き込んだ特製角煮。箸でほぐれるほどとろとろで芯までしっかり味が染み込み、特製味付け半熟玉子とともに贅沢な旨味をご堪能いただけます。',
+    price: '2日間じっくり炊き込み',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    featured: true,
+    tags: ['豚バラ角煮', '豚軟骨', '味付半熟玉子', '2日炊き込み', '甘辛仕立て']
+  },
+  {
+    id: 'note-simmered-9',
+    title: '豚すね肉煮込み',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796051591-RPahS7kTwY3tj0Nr4FGfoZBe.png',
+    description: '運動量が多く脂肪が少なく筋肉量に富む豚すね肉。焼くだけでは硬い部位ですが、コラーゲン豊富で強い旨味を持つため長時間じっくり煮込むことでとろとろになり、噛み締めるほどに深い旨味が広がります。',
+    price: '長時間煮込み・コラーゲン豊富',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    tags: ['豚すね肉', '長時間煮込み', 'コラーゲン', 'とろとろ食感']
+  },
+  {
+    id: 'note-simmered-10',
+    title: '豚の尾と耳･鶏もみじ煮付け',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796049813-JzX3pvgZnt0aIDYBNPSARVmo.png',
+    description: 'ゼラチン質と良質なコラーゲンが豊富な3種の部位をまる2日かけて煮込み、とろとろかつ濃厚な味わいに。タンパク質やカルシウムも豊富な高機能食材を、ご飯にもお酒にも合う甘辛仕立ての煮付けでご提供いたします。',
+    price: '2日間炊き ゼラチン質豊富',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    tags: ['豚の尾・耳', '鶏もみじ', 'ゼラチン質', 'コラーゲン豊富', '甘辛煮付け']
+  },
+  {
+    id: 'note-simmered-11',
+    title: '鶏手羽とろガーリックトマト煮 〜米煎餅添え〜',
+    category: PlacePhotoCategory.SIMMERED,
+    subCategory: '肉の煮込み',
+    imageUrl: 'https://assets.st-note.com/img/1796051851-rmcxM2fg69yw3FE1qTzhBOZC.png',
+    description: '手羽とむね肉の間にある1羽からわずかしか取れない希少部位「手羽とろ（肩肉）」を使用。国産トマトをふんだんに使いニンニクの香りを加えてじっくり煮込んだコク深い味わいに、自家製の米煎餅が相性抜群です。',
+    price: '希少部位手羽とろ＆自家製米煎餅',
+    googleMapsUrl: GOOGLE_MAPS_LOCATION_URL,
+    authorName: '公式note 煮付け／煮込み料理特集',
+    sourceArticleUrl: NOTE_SIMMERED_ARTICLE_URL,
+    sourceArticleTitle: '【割烹食堂かいね】煮付け／煮込み料理',
+    tags: ['鶏手羽とろ', '希少部位', '国産トマト', 'ガーリック煮込み', '自家製米煎餅']
   }
 ];
 
@@ -1969,6 +2443,11 @@ export const LIGHTPAPER_DATA: LightpaperSection[] = [
     title: 'デジタル体験仕様・アップデート履歴',
     subtitle: 'WebサイトおよびFarcaster Mini App連携の技術仕様',
     content: [
+      '【v1.0.25 アップデート】公式note「煮付け／煮込み料理（https://note.com/firm_emu2667/n/nb986a10cd87f）」より、魚の煮付け3品（「銀鱈煮付け（定食含む2アングル）」「鮪の目玉煮付け（2アングル）」「30時間火入 鰤大根（2アングル）」）および肉の煮込み8品（「塩ホルモン煮込み」「ニンニク葱塩ホルモン」「和牛すじニンニク塩煮」「和牛すじどて煮」「豚バラと軟骨角煮 味付半熟玉子」「豚すね肉煮込み」「豚の尾と耳･鶏もみじ煮付け」「鶏手羽とろガーリックトマト煮 〜米煎餅添え〜」）の全11品（計14写真）を新カテゴリ「煮込み」（専用鍋アイコン付き・サブカテゴリ「魚の煮付け／肉の煮込み」対応）および季節分類・メディア掲載一覧・トップ画像ランダムスライドショーへ追加しました。',
+      '【v1.0.24 アップデート】公式note「鮟鱇(あんこう)料理（https://note.com/firm_emu2667/n/ncd9b4aeba595）」より、「鮟鱇(あんこう)鍋 〜辛味噌仕立て〜（2アングル）」「あん肝」「鮟鱇三昧定食」の全3品（計4写真）を新カテゴリ「あんこう」（専用アイコン付き）および冬の季節分類・メディア掲載一覧・トップ画像ランダムスライドショーへ追加しました。',
+      '【v1.0.23 アップデート】お品書きセクション下部の「Special Archives from Official note」案内や、ギャラリー内の冗長な説明文・看板料理ピックアップ・下部お品書きボタンを削除して視認性をすっきり整理しました。見出しを「割烹食堂かいね お料理ギャラリー」へ変更するとともに、全カテゴリー表記を4文字以内（すべて・定番定食・肉料理・麺料理・お刺身・焼き魚・揚げ物・白子料理・玉子料理・とまと・季節椀物等）へ統一し、各カテゴリーを直感的に表す専用アイコン（CategoryIcon / CategoryIconRegistry）をタブ・カード・カルーセル・詳細モーダルへ導入しました。',
+      '【v1.0.22 アップデート】公式note「玉子／卵料理（https://note.com/firm_emu2667/n/nce2e3152c4b5）」より、「明太チーズだし巻き玉子」「しらすとツナ 梅銀餡オムライス」「特製ツナと玉子ピリ辛餡掛け米麺」「白子チーズクリームと生海苔オムライス」「真鱈親子丼」「公魚（わかさぎ）の柳川鍋」の全6品を新カテゴリ「玉子・卵料理」（だし巻き玉子／玉子餡かけ／卵とじ）およびメディア掲載一覧に追加しました。さらに全125品を和食の旬に基づき春夏秋冬・通年の5区分へ分類するOOPサービス（SeasonClassifierService）と季節別フィルターバー（SeasonFilterBar）を実装し、ギャラリー・カルーセル・詳細モーダルで季節ごとに料理を確認できるよう対応しました。',
+      '【v1.0.21 アップデート】公式note「白子料理（https://note.com/firm_emu2667/n/n7c9c27db82eb）」より、「白子ぽん酢」「白子松前焼き」「白子天ぷら」「白子酒蒸し」「白子みぞれ鍋」「白子と牡蠣のクリームグラタン」「白子香味フライ 〜白子レモンチーズタルタル〜」「鰆（さわら）の白子」の全8品を新カテゴリ「白子料理」（和の定番／創作白子／旬の希少白子）およびメディア掲載一覧に追加しました。',
       '【v1.0.20 アップデート】SEOおよびアクセシビリティ（WCAG準拠）向上のため、画像代替テキスト（alt属性）を一元生成・正規化するOOPサービス（ImageAltService）を新設し、ヒーロー画像・サムネイル・こだわり写真・ギャラリー一覧・カルーセル・拡大モーダル（メイン／別アングル動的切替）・掲載メディアカード・駐車場案内図（通常／拡大）のすべての画像コンポーネントへ文脈に応じた適切なalt属性を付与しました。あわせてResilientImageの装飾画像対応・非同期デコード対応・駐車場案内図のキーボード操作対応・OGP/Twitter画像altメタタグも整備しています。',
       '【v1.0.19 アップデート】スマートフォン表示時のナビゲーション導線を画面下部バーへ一本化し、画面右上のハンバーガーメニューボタンを非表示に整理することで、ヘッダーの視認性と片手操作性をさらに高めました。',
       '【v1.0.18 アップデート】トップ画像（ヒーローセクション）を店舗実写特選4品だけでなく公式note記事の全料理写真を含む計111品からFisher-Yates方式でランダム表示する仕組み（HeroSlideshowService）へ刷新し、任意のタイミングで別のお料理へ切り替えられるシャッフル機能と外部画像読み込み失敗時の自動フォールバックを搭載しました。あわせてスマートフォン表示時の操作性を高めるため、親指で直感的に操作できる画面下部固定ナビゲーションバー（トップ・お品書き・料理写真・アクセス・メニュー）および全セクション・クイックアクション対応ボトムシート（MobileBottomNav）を追加しました。',
@@ -1990,12 +2469,13 @@ export const LIGHTPAPER_DATA: LightpaperSection[] = [
       '【v1.0.1 アップデート】Farcaster Mini Apps SDK初期化処理（sdk.actions.ready）、単一グローバルテーマ（AppTheme）統制、OOPデータモデル（PhotoItemModel / GalleryService）の導入。'
     ],
     specs: [
-      { label: '現在バージョン', value: 'v1.0.20' },
-      { label: '掲載料理点数', value: '実写特選4品 ＋ 定番ランチ5品 ＋ お刺身・山海の幸24品 ＋ 焼き魚4品 ＋ 天ぷら・フライ38品 ＋ とまと料理4品 ＋ 肉料理21品 ＋ 麺料理11品（計111品）' },
+      { label: '現在バージョン', value: 'v1.0.25' },
+      { label: '掲載料理点数', value: '実写特選4品 ＋ 定番ランチ5品 ＋ お刺身・山海の幸24品 ＋ 焼き魚4品 ＋ 煮付け・煮込み11品 ＋ 天ぷら・フライ38品 ＋ 白子料理8品 ＋ 鮟鱇料理3品 ＋ 玉子・卵料理6品 ＋ とまと料理4品 ＋ 肉料理21品 ＋ 麺料理11品（計139品）' },
+      { label: '季節別分類', value: '春・夏・秋・冬・通年の5区分で全139品を分類＆複合フィルター対応' },
       { label: 'AIアシスタント', value: '完全削除（シンプル軽量化）' },
-      { label: '公式note記事連携', value: 'こだわり・定番ランチ・お刺身・焼き魚・天ぷら／フライ・とまと料理・低温火入の肉料理・麺料理（全8記事連携）' },
+      { label: '公式note記事連携', value: 'こだわり・定番ランチ・お刺身・焼き魚・煮付け／煮込み・天ぷら／フライ・白子料理・鮟鱇料理・玉子／卵料理・とまと料理・低温火入の肉料理・麺料理（全12記事連携）' },
       { label: 'こだわり5大方針', value: '海の音色・一期一会・自家製調味料・至高の火入れ・おもてなし' },
-      { label: 'メインビジュアル', value: '店舗実写特選＋公式note料理（全111品）ランダムスライドショー＆シャッフル対応' },
+      { label: 'メインビジュアル', value: '店舗実写特選＋公式note料理（全139品）ランダムスライドショー＆シャッフル対応' },
       { label: 'モバイル操作性', value: '画面下部固定ナビゲーションバー＆スライドアップ全メニュー対応' },
       { label: 'SEO・アクセシビリティ', value: 'ImageAltServiceによる全画像コンテキスト別alt属性付与・WCAG準拠フォールバック' },
       { label: '写真掲載方針', value: '仮画像を完全排除し、実物写真のみで構成' },

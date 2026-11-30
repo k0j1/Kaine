@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { PhotoItemModel, GalleryService, CarouselNavigator } from '../services/galleryService';
+import { CategoryIcon } from './CategoryIcon';
 import { ResilientImage } from './ResilientImage';
 import { ImageAltService } from '../services/imageAltService';
 import { AppTheme } from '../theme';
@@ -54,6 +55,7 @@ export const GalleryCarousel: React.FC<GalleryCarouselProps> = ({
 
   const carouselClasses = useMemo(() => AppTheme.getCarouselClasses(), []);
   const cardClasses = useMemo(() => AppTheme.getDishCardClasses(), []);
+  const seasonClasses = useMemo(() => AppTheme.getSeasonFilterClasses(), []);
 
   // 画面リサイズに応じて表示枚数とインデックスを安全に再計算
   useEffect(() => {
@@ -241,7 +243,7 @@ export const GalleryCarousel: React.FC<GalleryCarouselProps> = ({
 
                     {/* カテゴリ／サブカテゴリ表示 */}
                     <div className={carouselClasses.categoryBadge}>
-                      <Sparkles size={11} className={carouselClasses.categoryBadgeIcon} />
+                      <CategoryIcon category={photo.category} size={12} className={carouselClasses.categoryBadgeIcon} />
                       <span className="truncate">
                         {photo.subCategory || GalleryService.getCategoryLabel(photo.category)}
                       </span>
@@ -260,11 +262,10 @@ export const GalleryCarousel: React.FC<GalleryCarouselProps> = ({
                     <div>
                       <h3 className={cardClasses.title}>{photo.title}</h3>
                       <p className={cardClasses.description}>{photo.description}</p>
-                      {photo.tags.length > 0 && (
-                        <p className={carouselClasses.tagLine}>
-                          {photo.tags.slice(0, 3).join(' · ')}
-                        </p>
-                      )}
+                      <p className={carouselClasses.tagLine}>
+                        <span className={seasonClasses.cardSeasonInline}>旬：{photo.seasonLabel}</span>
+                        {photo.tags.length > 0 && ` · ${photo.tags.slice(0, 3).join(' · ')}`}
+                      </p>
                     </div>
 
                     <div className={cardClasses.footer}>
