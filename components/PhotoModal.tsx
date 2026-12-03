@@ -16,7 +16,7 @@ interface PhotoModalProps {
 /**
  * 料理写真拡大・詳細モーダルコンポーネント
  * オブジェクト指向で設計されたPhotoItemModelを受け取り、割烹食堂かいねの実際のお料理詳細や公式note解説を表示します。
- * （※Googleマップからの写真掲載の記載および3D確認機能は全て削除、複数アングル切替に対応）
+ * （※Googleマップからの写真掲載の記載および3D確認機能は全て削除、複数アングル切替・背面スクロール抑止に対応）
  */
 export const PhotoModal: React.FC<PhotoModalProps> = ({
   photo,
@@ -30,27 +30,35 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
     setShowAltImage(false);
   }, [photo?.id]);
 
-  const currentIndex = photo ? allPhotos.findIndex(p => p.id === photo.id) : -1;
+  const currentIndex = photo ? allPhotos.findIndex((p) => p.id === photo.id) : -1;
 
   const handlePrev = React.useCallback(() => {
-    if (allPhotos.length === 0) return;
-    if (currentIndex > 0) {
-      onSelectPhoto(allPhotos[currentIndex - 1]);
-    } else {
-      onSelectPhoto(allPhotos[allPhotos.length - 1]);
+    try {
+      if (allPhotos.length === 0) return;
+      if (currentIndex > 0) {
+        onSelectPhoto(allPhotos[currentIndex - 1]);
+      } else {
+        onSelectPhoto(allPhotos[allPhotos.length - 1]);
+      }
+    } catch (err) {
+      console.error('前の写真への切替中にエラーが発生しました:', err);
     }
   }, [allPhotos, currentIndex, onSelectPhoto]);
 
   const handleNext = React.useCallback(() => {
-    if (allPhotos.length === 0) return;
-    if (currentIndex < allPhotos.length - 1) {
-      onSelectPhoto(allPhotos[currentIndex + 1]);
-    } else {
-      onSelectPhoto(allPhotos[0]);
+    try {
+      if (allPhotos.length === 0) return;
+      if (currentIndex < allPhotos.length - 1) {
+        onSelectPhoto(allPhotos[currentIndex + 1]);
+      } else {
+        onSelectPhoto(allPhotos[0]);
+      }
+    } catch (err) {
+      console.error('次の写真への切替中にエラーが発生しました:', err);
     }
   }, [allPhotos, currentIndex, onSelectPhoto]);
 
-  // ESCキーで閉じる & 左右キーで写真移動
+  // ESCキーで閉じる & 左右キーで写真移動 & 背面スクロール抑止
   useEffect(() => {
     if (!photo) return;
 
@@ -64,56 +72,79 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    let previousOverflow = '';
+    try {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    } catch (err) {
+      console.warn('写真モーダルのイベント登録に失敗しました:', err);
+    }
+
+    return () => {
+      try {
+        document.body.style.overflow = previousOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      } catch (err) {
+        console.warn('写真モーダルのクリーンアップに失敗しました:', err);
+      }
+    };
   }, [photo, onClose, handlePrev, handleNext]);
 
   if (!photo) return null;
 
   const displayImageUrl = showAltImage && photo.altImageUrl ? photo.altImageUrl : photo.imageUrl;
+  const styles = AppTheme.getPhotoModalClasses();
   const seasonClasses = AppTheme.getSeasonFilterClasses();
+  const categoryClasses = AppTheme.getCategoryFilterClasses();
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto animate-fade-in"
+      className={styles.backdrop}
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="photo-modal-title"
     >
       <div
-        className={`relative max-w-4xl w-full bg-white ${AppTheme.rounded.md} ${AppTheme.shadows.xl} overflow-hidden my-8`}
+        className={styles.dialog}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* クローズボタン */}
+        {/* クローズボタン（44px以上のタッチ領域） */}
         <button
+          type="button"
           onClick={onClose}
-          className={`absolute top-4 right-4 z-20 p-2 bg-black/60 text-white hover:bg-black/80 ${AppTheme.rounded.full} transition-colors`}
+          className={styles.closeBtn}
           aria-label="閉じる"
         >
-          <X size={20} />
+          <X size={AppTheme.icons.lg} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
         </button>
 
         {/* 前後ナビゲーションボタン（PC表示） */}
         {allPhotos.length > 1 && (
           <>
             <button
+              type="button"
               onClick={handlePrev}
-              className={`absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2.5 bg-black/50 text-white hover:bg-black/80 ${AppTheme.rounded.full} transition-colors hidden sm:flex items-center justify-center`}
+              className={styles.navBtn('left')}
               aria-label="前の写真"
             >
-              <ChevronLeft size={24} />
+              <ChevronLeft size={22} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
             </button>
             <button
+              type="button"
               onClick={handleNext}
-              className={`absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2.5 bg-black/50 text-white hover:bg-black/80 ${AppTheme.rounded.full} transition-colors hidden sm:flex items-center justify-center`}
+              className={styles.navBtn('right')}
               aria-label="次の写真"
             >
-              <ChevronRight size={24} />
+              <ChevronRight size={22} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
             </button>
           </>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2">
+        <div className={styles.grid}>
           {/* 画像表示エリア */}
-          <div className="relative bg-stone-900 flex items-center justify-center min-h-[300px] md:min-h-[460px] overflow-hidden">
+          <div className={styles.mediaCol}>
             <ResilientImage
               src={displayImageUrl}
               alt={ImageAltService.buildDishAlt(
@@ -122,48 +153,49 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
               )}
               fallbackLabel={photo.title}
               loading="eager"
-              className="w-full h-full object-cover max-h-[520px]"
+              className={styles.mediaImage}
             />
 
             {/* かいねお料理出典ラベル */}
-            <div className={AppTheme.getCategoryFilterClasses().modalBadge}>
-              <CategoryIcon category={photo.category} size={13} className={AppTheme.getCategoryFilterClasses().modalBadgeIcon} />
+            <div className={categoryClasses.modalBadge}>
+              <CategoryIcon category={photo.category} size={AppTheme.icons.xs} className={categoryClasses.modalBadgeIcon} />
               <span>{photo.subCategory || GalleryService.getCategoryLabel(photo.category)}</span>
             </div>
 
             {/* 2枚目写真（仕込み写真等）切替ボタン */}
             {photo.altImageUrl && (
               <button
-                onClick={() => setShowAltImage(prev => !prev)}
-                className={`absolute bottom-3 right-3 bg-black/75 hover:bg-[#c5a059] text-white text-xs px-2.5 py-1 ${AppTheme.rounded.sm} flex items-center gap-1.5 border border-white/20 font-serif transition-colors`}
+                type="button"
+                onClick={() => setShowAltImage((prev) => !prev)}
+                className={styles.altAngleBtn}
               >
-                <Images size={12} />
+                <Images size={AppTheme.icons.xs} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
                 <span>{showAltImage ? 'メイン写真を見る' : '別アングルを見る'}</span>
               </button>
             )}
           </div>
 
           {/* 料理詳細・情報エリア */}
-          <div className="p-6 md:p-8 flex flex-col justify-between bg-[#fafaf7]">
+          <div className={styles.infoCol}>
             <div>
-              <div className="flex items-center justify-between mb-2 gap-2">
-                <span className="text-xs font-serif text-[#c5a059] tracking-wider font-semibold">
+              <div className={styles.metaRow}>
+                <span className={styles.author}>
                   {photo.authorName}
                 </span>
                 {photo.price && (
-                  <span className="font-serif font-bold text-sm md:text-base text-[#2c3e50] whitespace-nowrap">
+                  <span className={styles.price}>
                     {photo.price}
                   </span>
                 )}
               </div>
 
-              <h3 className="text-xl md:text-2xl font-serif font-bold text-[#1a1a1a] mb-3 leading-snug">
+              <h3 id="photo-modal-title" className={styles.title}>
                 {photo.title}
               </h3>
 
-              <div className="w-10 h-0.5 bg-[#c5a059] mb-4"></div>
+              <div className={styles.ornament}></div>
 
-              <p className="text-sm font-serif text-[#4b5563] leading-relaxed mb-6">
+              <p className={styles.description}>
                 {photo.description}
               </p>
 
@@ -175,9 +207,9 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
 
               {/* ゼロピル原則に沿ったクリーンな素材・技法メタデータ */}
               {photo.tags.length > 0 && (
-                <div className="mb-6 pt-3 border-t border-[#e7e5e4]">
-                  <p className="text-[11px] font-serif text-[#6b7280] mb-1">使用食材・調理技法</p>
-                  <p className="text-xs font-serif text-[#1a1a1a] font-medium leading-relaxed">
+                <div className={styles.tagsBlock}>
+                  <p className={styles.tagsLabel}>使用食材・調理技法</p>
+                  <p className={styles.tagsValue}>
                     {photo.tags.join(' · ')}
                   </p>
                 </div>
@@ -185,43 +217,46 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
             </div>
 
             {/* アクションボタン */}
-            <div className="pt-4 border-t border-[#e7e5e4] flex flex-col gap-3">
-              <div className="flex flex-col sm:flex-row gap-3">
+            <div className={styles.actionsWrap}>
+              <div className={styles.actionsRow}>
                 {photo.sourceArticleUrl && (
                   <a
                     href={photo.sourceArticleUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex-1 ${AppTheme.getButtonClass('outline')} text-sm py-2.5 px-4 gap-1.5`}
+                    className={`flex-1 ${AppTheme.getButtonClass('outline')} text-sm gap-1.5`}
                   >
                     <span>note記事を見る</span>
-                    <ExternalLink size={14} />
+                    <ExternalLink size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
                   </a>
                 )}
 
                 <button
+                  type="button"
                   onClick={onClose}
-                  className={`flex-1 ${AppTheme.getButtonClass('primary')} text-sm py-2.5 px-4`}
+                  className={`flex-1 ${AppTheme.getButtonClass('primary')} text-sm`}
                 >
                   <span>一覧に戻る</span>
                 </button>
               </div>
 
-              {/* モバイル用ナビゲーション */}
+              {/* モバイル用ナビゲーション（44pxタッチターゲット） */}
               {allPhotos.length > 1 && (
-                <div className="flex sm:hidden justify-between items-center pt-2">
+                <div className={styles.mobileNavRow}>
                   <button
+                    type="button"
                     onClick={handlePrev}
-                    className={`px-4 py-2 border border-[#d6d3d1] ${AppTheme.rounded.sm} text-xs font-serif text-[#1a1a1a]`}
+                    className={styles.mobileNavBtn}
                   >
                     ← 前の写真
                   </button>
-                  <span className="text-xs text-[#6b7280] font-serif">
+                  <span className={styles.mobileCounter}>
                     {currentIndex + 1} / {allPhotos.length}
                   </span>
                   <button
+                    type="button"
                     onClick={handleNext}
-                    className={`px-4 py-2 border border-[#d6d3d1] ${AppTheme.rounded.sm} text-xs font-serif text-[#1a1a1a]`}
+                    className={styles.mobileNavBtn}
                   >
                     次の写真 →
                   </button>

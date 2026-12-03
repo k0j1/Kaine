@@ -4,6 +4,7 @@ import { SITE_NAME, RESERVATION_URL, APP_VERSION, GOOGLE_MAPS_LOCATION_URL } fro
 import { AppTheme } from '../theme';
 
 interface NavbarProps {
+  activeSection?: string;
   scrollToSection: (id: string) => void;
   onOpenLightpaper?: () => void;
 }
@@ -24,12 +25,16 @@ const NAV_ITEMS: NavItemConfig[] = [
 
 /**
  * ナビゲーションバーコンポーネント
- * バージョン表記、ライトペーパー（仕様書）表示機能、店舗地図リンクを提供します。
+ * バージョン表記、現在地アンダーライン表示、ライトペーパー（仕様書）表示機能、店舗地図リンクを提供します。
  * PC表示時はすべてのメニュー項目・アクションボタンを1行で折り返しなく表示します。
  * スマートフォン表示時は画面下部ナビゲーションへ導線を集約し、右上のメニューボタンは非表示とします。
  * （※空席状況・WEB予約機能および3Dビューアーは削除）
  */
-const Navbar: React.FC<NavbarProps> = ({ scrollToSection, onOpenLightpaper }) => {
+const Navbar: React.FC<NavbarProps> = ({
+  activeSection = 'hero',
+  scrollToSection,
+  onOpenLightpaper
+}) => {
   const navClasses = AppTheme.getNavbarClasses();
 
   const handleNavClick = (id: string) => {
@@ -41,35 +46,44 @@ const Navbar: React.FC<NavbarProps> = ({ scrollToSection, onOpenLightpaper }) =>
   };
 
   return (
-    <nav className={navClasses.nav}>
+    <nav className={navClasses.nav} aria-label="メインナビゲーション">
       <div className={AppTheme.spacing.containerMax}>
         <div className={navClasses.row}>
-          {/* ブランドロゴ ＆ バージョンバッジ */}
-          <div className={navClasses.brandWrapper} onClick={() => handleNavClick('hero')}>
-            <h1 className={navClasses.brandTitle}>
+          {/* ブランドロゴ ＆ バージョン表記（装飾ピルを排したクリーンなタイポグラフィ） */}
+          <button
+            type="button"
+            className={navClasses.brandButton}
+            onClick={() => handleNavClick('hero')}
+            aria-label={`${SITE_NAME} トップへ戻る`}
+          >
+            <span className={navClasses.brandTitle}>
               {SITE_NAME}
-            </h1>
+            </span>
             <span
-              className={navClasses.versionBadge}
+              className={navClasses.versionText}
               title={`割烹食堂かいね バージョン ${APP_VERSION}`}
             >
               v{APP_VERSION}
             </span>
-          </div>
-          
+          </button>
+
           {/* Desktop Menu（PC閲覧時は全項目を確実に1行表示） */}
           <div className={navClasses.desktopMenu}>
             <div className={navClasses.desktopLinksGroup}>
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  className={navClasses.desktopLink}
-                >
-                  {item.desktopLabel}
-                </button>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    className={navClasses.desktopLink(isActive)}
+                    aria-current={isActive ? 'location' : undefined}
+                  >
+                    {item.desktopLabel}
+                  </button>
+                );
+              })}
             </div>
 
             <div className={navClasses.desktopActionsGroup}>
@@ -81,22 +95,10 @@ const Navbar: React.FC<NavbarProps> = ({ scrollToSection, onOpenLightpaper }) =>
                   className={navClasses.lightpaperButton}
                   title="店舗理念・調理技術規格・アップデート履歴"
                 >
-                  <BookOpen size={14} className="text-[#c5a059] shrink-0" />
+                  <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className="text-[#7f5f22] shrink-0" aria-hidden="true" />
                   <span>仕様書</span>
                 </button>
               )}
-
-              {/* Google Maps ボタン */}
-              <a
-                href={GOOGLE_MAPS_LOCATION_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={navClasses.mapButton}
-                title="店舗地図・アクセスを確認"
-              >
-                <MapPin size={14} className="shrink-0" />
-                <span>店舗地図</span>
-              </a>
 
               {/* 公式 Instagram ボタン */}
               <a
@@ -105,22 +107,34 @@ const Navbar: React.FC<NavbarProps> = ({ scrollToSection, onOpenLightpaper }) =>
                 rel="noopener noreferrer"
                 className={navClasses.instagramButton}
               >
-                <Instagram size={14} className="shrink-0" />
-                <span>公式Instagram</span>
+                <Instagram size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className="shrink-0" aria-hidden="true" />
+                <span>Instagram</span>
+              </a>
+
+              {/* Google Maps ボタン（統一された墨・紺鼠トーンの主アクション） */}
+              <a
+                href={GOOGLE_MAPS_LOCATION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={navClasses.mapButton}
+                title="店舗地図・アクセスを確認"
+              >
+                <MapPin size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className="text-[#e6c887] shrink-0" aria-hidden="true" />
+                <span>店舗地図</span>
               </a>
             </div>
           </div>
 
-          {/* Mobile Actions（右上のメニューボタンは非表示・下部ナビゲーションへ集約） */}
+          {/* Mobile Actions（右上のメニューボタンは非表示・下部ナビゲーションへ集約・44pxタップ保証） */}
           {onOpenLightpaper && (
             <div className={navClasses.mobileActionsGroup}>
               <button
                 type="button"
                 onClick={onOpenLightpaper}
                 className={navClasses.mobileLightpaperButton}
-                aria-label="仕様書"
+                aria-label="仕様書を開く"
               >
-                <BookOpen size={14} className="text-[#c5a059] shrink-0" />
+                <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className="text-[#7f5f22] shrink-0" aria-hidden="true" />
                 <span>仕様書</span>
               </button>
             </div>

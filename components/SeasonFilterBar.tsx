@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Flower2, Sun, Leaf, Snowflake, Sparkles } from 'lucide-react';
+import { Calendar, Flower2, Sun, Leaf, Snowflake, Clock } from 'lucide-react';
 import { DishSeason } from '../types';
 import { SeasonClassifierService } from '../services/seasonClassifierService';
 import { AppTheme } from '../theme';
@@ -24,20 +24,25 @@ export const SeasonFilterBar: React.FC<SeasonFilterBarProps> = ({
   const activeMeta = SeasonClassifierService.getSeasonMeta(selectedSeason);
 
   const renderSeasonIcon = (season: DishSeason) => {
+    const iconProps = {
+      size: AppTheme.icons.sm,
+      strokeWidth: AppTheme.icons.stroke,
+      'aria-hidden': true as const
+    };
     switch (season) {
       case DishSeason.SPRING:
-        return <Flower2 size={14} aria-hidden="true" />;
+        return <Flower2 {...iconProps} />;
       case DishSeason.SUMMER:
-        return <Sun size={14} aria-hidden="true" />;
+        return <Sun {...iconProps} />;
       case DishSeason.AUTUMN:
-        return <Leaf size={14} aria-hidden="true" />;
+        return <Leaf {...iconProps} />;
       case DishSeason.WINTER:
-        return <Snowflake size={14} aria-hidden="true" />;
+        return <Snowflake {...iconProps} />;
       case DishSeason.ALL_SEASON:
-        return <Sparkles size={14} aria-hidden="true" />;
+        return <Clock {...iconProps} />;
       case DishSeason.ALL:
       default:
-        return <Calendar size={14} aria-hidden="true" />;
+        return <Calendar {...iconProps} />;
     }
   };
 
@@ -53,7 +58,7 @@ export const SeasonFilterBar: React.FC<SeasonFilterBarProps> = ({
     <div className={styles.wrapper} role="region" aria-label="季節別お料理フィルター">
       <div className={styles.headerRow}>
         <span className={styles.headingLabel}>
-          <Calendar size={14} className="text-[#c5a059] shrink-0" aria-hidden="true" />
+          <Calendar size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className="text-[#7f5f22] shrink-0" aria-hidden="true" />
           <span>季節（春夏秋冬）で探す</span>
         </span>
         <span className={styles.headingNote}>

@@ -55,6 +55,16 @@ export enum DishSeason {
 }
 
 /**
+ * 割烹食堂かいね 料理の主素材グループ分類（魚介・肉・野菜/山菜）
+ */
+export enum IngredientGroup {
+  ALL = 'ALL',               // すべての素材
+  SEAFOOD = 'SEAFOOD',       // 魚介類
+  MEAT = 'MEAT',             // 肉類
+  VEGETABLE = 'VEGETABLE'    // 野菜・山菜・きのこ・果実
+}
+
+/**
  * 割烹食堂かいね 料理写真のカテゴリ分類
  */
 export enum PlacePhotoCategory {

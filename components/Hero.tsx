@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { SITE_SUBTITLE, APP_VERSION, PLACE_PHOTOS } from '../constants';
-import { ChevronDown, Sparkles, Utensils, Shuffle } from 'lucide-react';
+import { SITE_SUBTITLE, PLACE_PHOTOS } from '../constants';
+import { Utensils, Shuffle, ArrowDown } from 'lucide-react';
 import { AppTheme } from '../theme';
 import { HeroSlideshowService } from '../services/heroSlideshowService';
 import { ImageAltService } from '../services/imageAltService';
@@ -13,8 +13,9 @@ interface HeroProps {
 
 /**
  * ヒーローセクションコンポーネント
- * 店舗実写特選写真および公式noteの全料理写真からランダムにスライドショー表示を行い、
- * タイトル画面のバージョン3桁目を明記します。
+ * 店舗実写特選写真および公式noteの全料理写真からランダムにスライドショー表示を行います。
+ * 料理写真を遮らないようタイトル・操作部は下部の滑らかなグラデーション帯へ配置し、
+ * 料理名は写真内の右上隅へさりげなく表示します。
  * （※Googleマップからの写真掲載の記載および3Dビューアーは削除）
  */
 const Hero: React.FC<HeroProps> = ({ heroImage, onExploreGallery }) => {
@@ -28,9 +29,14 @@ const Hero: React.FC<HeroProps> = ({ heroImage, onExploreGallery }) => {
   // 読み込み失敗した外部画像IDを記録し、自動スキップでリンク切れ表示を防止
   const [failedImageIds, setFailedImageIds] = useState<Set<string>>(() => new Set());
 
-  // 自動スライドショー（6秒ごとにランダムデッキ内の次のお料理へ遷移）
+  // 自動スライドショー（6秒ごとにランダムデッキ内の次のお料理へ遷移・prefers-reduced-motion配慮）
   useEffect(() => {
     if (shuffledDeck.length <= 1) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
     const timer = setInterval(() => {
       setCurrentPhotoIndex((prev) =>
@@ -118,8 +124,8 @@ const Hero: React.FC<HeroProps> = ({ heroImage, onExploreGallery }) => {
   };
 
   return (
-    <div id="hero" className={heroClasses.section}>
-      {/* Background Image with Overlay */}
+    <section id="hero" className={heroClasses.section} aria-label="割烹食堂かいね トップビジュアル">
+      {/* Background Dish Photo with Top & Bottom Edge Scrims（中央の料理写真をクリアに見せる構成） */}
       <div className={heroClasses.bgWrapper}>
         <img
           key={bgImage}
@@ -130,24 +136,32 @@ const Hero: React.FC<HeroProps> = ({ heroImage, onExploreGallery }) => {
           onError={handleBackgroundError}
           className={heroClasses.bgImage}
         />
-        <div className={heroClasses.bgScrim}></div>
+        <div className={heroClasses.bgTopScrim} aria-hidden="true"></div>
+        <div className={heroClasses.bgBottomScrim} aria-hidden="true"></div>
       </div>
 
-      {/* Content */}
-      <div className={heroClasses.content}>
-        {/* バージョンバッジ */}
-        <div className={heroClasses.versionWrap}>
-          <span className={heroClasses.versionBadge}>
-            <Sparkles size={13} className={heroClasses.versionIcon} />
-            <span>割烹食堂かいね 公式サイト v{APP_VERSION}</span>
-          </span>
+      {/* 現在の料理名をトップ画像内の右上隅へさりげなく表示 */}
+      {activePhoto && (
+        <div className={heroClasses.photoCaptionAnchor}>
+          <div className={heroClasses.photoCaptionBadge}>
+            <span className={heroClasses.photoCaptionTitle}>{activePhoto.title}</span>
+            {activeCategoryLabel && (
+              <>
+                <span className={heroClasses.photoCaptionDivider} aria-hidden="true">/</span>
+                <span className={heroClasses.photoCaptionCategory}>{activeCategoryLabel}</span>
+              </>
+            )}
+          </div>
         </div>
+      )}
 
-        {/* 縦書きキャッチコピー */}
-        <div className={heroClasses.verticalCopyWrap}>
-          <span className={heroClasses.verticalCopy}>
-            季節を味わう、心の料理
-          </span>
+      {/* 下部グラデーション帯に端正に収めたタイトル・キャッチ・操作群 */}
+      <div className={heroClasses.content}>
+        {/* 1行表示を保証した和モダンキャッチコピー */}
+        <div className={heroClasses.taglineRow}>
+          <span className={heroClasses.taglineRule} aria-hidden="true" />
+          <p className={heroClasses.taglineText}>季節を味わう、心の料理</p>
+          <span className={heroClasses.taglineRule} aria-hidden="true" />
         </div>
 
         {/* 店舗メインタイトル */}
@@ -159,34 +173,21 @@ const Hero: React.FC<HeroProps> = ({ heroImage, onExploreGallery }) => {
           {SITE_SUBTITLE}
         </p>
 
-        {/* 現在のメイン料理名キャプション（公式note料理含むランダム表示） */}
-        {activePhoto && (
-          <div className={heroClasses.captionWrap}>
-            <span className={heroClasses.captionTitle}>{activePhoto.title}</span>
-            {activeCategoryLabel && (
-              <>
-                <span className={heroClasses.captionDivider} aria-hidden="true">/</span>
-                <span className={heroClasses.captionCategory}>{activeCategoryLabel}</span>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* アクションボタン */}
+        {/* アクションボタン（スマホでも2列1行にすっきり収めて写真を広く見せる設計） */}
         <div className={heroClasses.actionsWrap}>
           <button
             type="button"
             onClick={handleScrollToGallery}
             className={heroClasses.primaryCta}
           >
-            <Utensils size={16} />
-            <span>お料理ギャラリーを見る</span>
+            <Utensils size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
+            <span>ギャラリーを見る</span>
           </button>
           <a
             href="#concept"
             className={heroClasses.secondaryCta}
           >
-            <span>かいねのこだわり（note記事）</span>
+            <span>こだわりを読む</span>
           </a>
         </div>
 
@@ -207,6 +208,7 @@ const Hero: React.FC<HeroProps> = ({ heroImage, onExploreGallery }) => {
                   className={heroClasses.thumbnailButton(deckIndex === currentPhotoIndex)}
                   title={photo.title}
                   aria-label={`${photo.title}を表示`}
+                  aria-pressed={deckIndex === currentPhotoIndex}
                 >
                   <img
                     src={thumbSrc}
@@ -235,20 +237,26 @@ const Hero: React.FC<HeroProps> = ({ heroImage, onExploreGallery }) => {
             title="note掲載料理を含む全お料理からランダムに切り替え"
             aria-label="別のお料理をランダム表示"
           >
-            <Shuffle size={14} />
+            <Shuffle size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
             <span>別のお料理</span>
           </button>
         </div>
 
-        {/* 下スクロールインジケーター */}
-        <div className={heroClasses.scrollIndicator} onClick={handleScrollToGallery}>
-          <div className={heroClasses.scrollInner}>
+        {/* PC向け静謐な下スクロール導線 */}
+        <button
+          type="button"
+          className={heroClasses.scrollIndicator}
+          onClick={handleScrollToGallery}
+          aria-label="お料理ギャラリーへスクロール"
+        >
+          <span className={heroClasses.scrollInner}>
             <span className={heroClasses.scrollLabel}>Scroll</span>
-            <ChevronDown size={18} />
-          </div>
-        </div>
+            <span className={heroClasses.scrollLine} aria-hidden="true" />
+            <ArrowDown size={14} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
+          </span>
+        </button>
       </div>
-    </div>
+    </section>
   );
 };
 

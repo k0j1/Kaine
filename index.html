@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>割烹食堂かいね | Kappo Shokudo Kaine (v1.0.25)</title>
+    <title>割烹食堂かいね | Kappo Shokudo Kaine (v1.0.29)</title>
     <meta name="description" content="福島県郡山市菜根の割烹食堂かいね。公式note「定番ランチ」「お刺身」「焼き魚」「煮付け／煮込み料理」「天ぷら／フライ」「白子料理」「鮟鱇料理」「玉子／卵料理」「とまと料理」「低温火入の肉料理」「麺料理」「こだわり」を春夏秋冬の季節別にご紹介。" />
     
     <!-- Farcaster Mini App & OpenGraph Metadata -->
@@ -22,36 +22,60 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Noto+Serif+JP:wght@400;600;700&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
     <script>
       tailwind.config = {
         theme: {
           extend: {
             fontFamily: {
               serif: ['"Zen Old Mincho"', '"Noto Serif JP"', 'serif'],
-              sans: ['"Helvetica Neue"', 'Arial', 'sans-serif'],
+              sans: ['"Noto Sans JP"', '"Hiragino Kaku Gothic ProN"', 'sans-serif'],
             },
             colors: {
-              'kaine-dark': '#1a1a1a',
-              'kaine-accent': '#2c3e50',
+              'kaine-dark': '#181816',
+              'kaine-accent': '#253545',
               'kaine-gold': '#c5a059',
-              'kaine-bg': '#f5f5f0',
+              'kaine-gold-text': '#7f5f22',
+              'kaine-bg': '#f6f5f0',
             }
           }
         }
       }
     </script>
     <style>
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
       body {
-        background-color: #f5f5f0;
-        color: #1a1a1a;
+        background-color: #f6f5f0;
+        color: #181816;
+        font-feature-settings: "palt" 1;
+      }
+      .text-balance {
+        text-wrap: balance;
+      }
+      .writing-vertical-rl {
+        writing-mode: vertical-rl;
+        text-orientation: upright;
       }
       .fade-in {
-        animation: fadeIn 0.8s ease-in-out;
+        animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
       }
       @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
+        from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
       }
     </style>
 <script type="importmap">

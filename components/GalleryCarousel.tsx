@@ -238,7 +238,7 @@ export const GalleryCarousel: React.FC<GalleryCarouselProps> = ({
                       src={photo.imageUrl}
                       alt={ImageAltService.buildDishAlt(photo, 'carousel')}
                       fallbackLabel={photo.title}
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      className={cardClasses.image}
                     />
 
                     {/* カテゴリ／サブカテゴリ表示 */}

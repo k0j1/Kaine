@@ -89,17 +89,18 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
    */
   const renderTabIcon = (tabId: Exclude<MobileNavTabId, 'more'>, isActive: boolean) => {
     const iconClass = styles.tabIcon(isActive);
+    const stroke = AppTheme.icons.stroke;
     switch (tabId) {
       case 'hero':
-        return <Home size={20} className={iconClass} aria-hidden="true" />;
+        return <Home size={AppTheme.icons.lg} strokeWidth={stroke} className={iconClass} aria-hidden="true" />;
       case 'menu':
-        return <Utensils size={20} className={iconClass} aria-hidden="true" />;
+        return <Utensils size={AppTheme.icons.lg} strokeWidth={stroke} className={iconClass} aria-hidden="true" />;
       case 'gallery':
-        return <Camera size={20} className={iconClass} aria-hidden="true" />;
+        return <Camera size={AppTheme.icons.lg} strokeWidth={stroke} className={iconClass} aria-hidden="true" />;
       case 'access':
-        return <MapPin size={20} className={iconClass} aria-hidden="true" />;
+        return <MapPin size={AppTheme.icons.lg} strokeWidth={stroke} className={iconClass} aria-hidden="true" />;
       default:
-        return <Home size={20} className={iconClass} aria-hidden="true" />;
+        return <Home size={AppTheme.icons.lg} strokeWidth={stroke} className={iconClass} aria-hidden="true" />;
     }
   };
 

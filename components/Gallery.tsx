@@ -11,7 +11,20 @@ import {
 } from 'lucide-react';
 import { GalleryService, PhotoItemModel } from '../services/galleryService';
 import { DishSeason, PlacePhotoCategory } from '../types';
-import { NOTE_LUNCH_ARTICLE_URL, NOTE_MEAT_ARTICLE_URL, NOTE_NOODLE_ARTICLE_URL, NOTE_SASHIMI_ARTICLE_URL, NOTE_GRILLED_FISH_ARTICLE_URL, NOTE_SIMMERED_ARTICLE_URL, NOTE_TEMPURA_ARTICLE_URL, NOTE_SHIRAKO_ARTICLE_URL, NOTE_ANKOU_ARTICLE_URL, NOTE_EGG_ARTICLE_URL, NOTE_TOMATO_ARTICLE_URL, GOOGLE_MAPS_LOCATION_URL } from '../constants';
+import {
+  NOTE_LUNCH_ARTICLE_URL,
+  NOTE_MEAT_ARTICLE_URL,
+  NOTE_NOODLE_ARTICLE_URL,
+  NOTE_SASHIMI_ARTICLE_URL,
+  NOTE_GRILLED_FISH_ARTICLE_URL,
+  NOTE_SIMMERED_ARTICLE_URL,
+  NOTE_TEMPURA_ARTICLE_URL,
+  NOTE_SHIRAKO_ARTICLE_URL,
+  NOTE_ANKOU_ARTICLE_URL,
+  NOTE_EGG_ARTICLE_URL,
+  NOTE_TOMATO_ARTICLE_URL,
+  GOOGLE_MAPS_LOCATION_URL
+} from '../constants';
 import { PhotoModal } from './PhotoModal';
 import { GalleryCarousel } from './GalleryCarousel';
 import { SeasonFilterBar } from './SeasonFilterBar';
@@ -82,8 +95,24 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
 
   // カテゴリ変更時にサブカテゴリをリセット
   const handleSelectCategory = (category: PlacePhotoCategory) => {
-    setSelectedCategory(category);
-    setSelectedSubCategory('ALL');
+    try {
+      setSelectedCategory(category);
+      setSelectedSubCategory('ALL');
+    } catch (err) {
+      console.error('カテゴリ切替中にエラーが発生しました:', err);
+    }
+  };
+
+  // すべての絞り込み条件をリセット
+  const handleResetFilters = () => {
+    try {
+      setSelectedCategory(PlacePhotoCategory.ALL);
+      setSelectedSubCategory('ALL');
+      setSelectedSeason(DishSeason.ALL);
+      setSearchQuery('');
+    } catch (err) {
+      console.error('絞り込みリセット中にエラーが発生しました:', err);
+    }
   };
 
   // カルーセル表示用のPhotoItemModel配列（スマホでも重なりなく全品閲覧可能）
@@ -115,6 +144,7 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
   }, [apiImages, filteredPhotos]);
 
   const headerClass = AppTheme.getSectionHeaderClass();
+  const galleryClasses = AppTheme.getGalleryClasses();
   const cardClasses = AppTheme.getDishCardClasses();
   const viewToggleClasses = AppTheme.getViewToggleClasses();
   const seasonClasses = AppTheme.getSeasonFilterClasses();
@@ -221,25 +251,28 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
   }, [selectedCategory]);
 
   return (
-    <section id="gallery" className="py-20 bg-white overflow-hidden scroll-mt-20">
+    <section id="gallery" className={galleryClasses.section}>
       <div className={AppTheme.spacing.containerMax}>
         {/* セクション見出し */}
-        <div className="text-center mb-10">
+        <div className={headerClass.wrapper}>
           <p className={headerClass.subtitle}>Cuisine & Atmosphere Gallery</p>
           <h2 className={headerClass.title}>お料理と空間のギャラリー</h2>
           <div className={headerClass.ornament}></div>
         </div>
 
         {/* コントロールバー：表示形式切り替え */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b border-[#e7e5e4]">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-serif font-bold text-[#1a1a1a] flex items-center gap-1.5">
-              <CategoryIcon category={selectedCategory} size={14} className={categoryFilterClasses.quickArchiveIcon} />
+        <div className={galleryClasses.toolbar}>
+          <div className={galleryClasses.toolbarTitleWrap}>
+            <span className={galleryClasses.toolbarTitle}>
+              <CategoryIcon category={selectedCategory} size={AppTheme.icons.sm} className={categoryFilterClasses.quickArchiveIcon} />
               <span>割烹食堂かいね お料理ギャラリー</span>
+            </span>
+            <span className={galleryClasses.toolbarCount} aria-live="polite">
+              {filteredPhotos.length}品を表示中
             </span>
           </div>
 
-          {/* 表示モード切り替えボタン（アイコンのみ表示） */}
+          {/* 表示モード切り替えボタン（アイコンのみ表示・44pxタップ保証） */}
           <div className={viewToggleClasses.container} role="group" aria-label="表示形式の切り替え">
             <button
               type="button"
@@ -249,7 +282,7 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
               aria-label="一覧グリッド表示"
               aria-pressed={viewMode === 'grid'}
             >
-              <LayoutGrid size={18} />
+              <LayoutGrid size={AppTheme.icons.md} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -259,165 +292,179 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
               aria-label="カルーセル表示"
               aria-pressed={viewMode === 'carousel3d'}
             >
-              <Layers size={18} />
+              <Layers size={AppTheme.icons.md} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {/* 季節（春夏秋冬・通年）フィルター＆カテゴリフィルター・検索バー */}
-        <div className="mb-8 space-y-4">
-            <SeasonFilterBar
-              selectedSeason={selectedSeason}
-              onSelectSeason={setSelectedSeason}
-              getSeasonCount={(season) => galleryService.getSeasonCount(season, selectedCategory)}
-            />
+        <div className={galleryClasses.controlsStack}>
+          <SeasonFilterBar
+            selectedSeason={selectedSeason}
+            onSelectSeason={setSelectedSeason}
+            getSeasonCount={(season) => galleryService.getSeasonCount(season, selectedCategory)}
+          />
 
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              {/* カテゴリタブ（4文字以内の簡潔な名称＋専用アイコン） */}
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {availableCategories.map((cat) => {
-                  const isActive = selectedCategory === cat;
-                  const count = galleryService.getCategoryCount(cat);
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => handleSelectCategory(cat)}
-                      className={AppTheme.getFilterTabClass(isActive)}
-                    >
-                      <CategoryIcon
-                        category={cat}
-                        size={14}
-                        className={categoryFilterClasses.tabIcon(isActive)}
-                      />
-                      <span>{GalleryService.getCategoryLabel(cat)}</span>
-                      <span className={categoryFilterClasses.tabCount(isActive)}>
-                        ({count})
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* キーワード検索 */}
-              <div className="relative w-full lg:w-64 shrink-0">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9ca3af]" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="料理名・食材で検索..."
-                  aria-label="料理名・食材で検索"
-                  className={`w-full pl-9 pr-8 py-2 text-xs font-serif bg-[#fafaf7] border border-[#e7e5e4] ${AppTheme.rounded.sm} text-[#1a1a1a] placeholder-[#9ca3af] focus:outline-none focus:border-[#c5a059]`}
-                />
-                {searchQuery && (
+          <div className={galleryClasses.categorySearchRow}>
+            {/* カテゴリタブ（4文字以内の簡潔な名称＋専用アイコン） */}
+            <div className={galleryClasses.categoryTabsScroll} role="tablist" aria-label="お料理カテゴリー">
+              {availableCategories.map((cat) => {
+                const isActive = selectedCategory === cat;
+                const count = galleryService.getCategoryCount(cat);
+                return (
                   <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9ca3af] hover:text-[#1a1a1a]"
-                    aria-label="検索をクリア"
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleSelectCategory(cat)}
+                    className={AppTheme.getFilterTabClass(isActive)}
                   >
-                    <X size={14} />
+                    <CategoryIcon
+                      category={cat}
+                      size={AppTheme.icons.sm}
+                      className={categoryFilterClasses.tabIcon(isActive)}
+                    />
+                    <span>{GalleryService.getCategoryLabel(cat)}</span>
+                    <span className={categoryFilterClasses.tabCount(isActive)}>
+                      ({count})
+                    </span>
                   </button>
-                )}
-              </div>
+                );
+              })}
             </div>
 
-            {/* サブカテゴリフィルター（低温火入の肉料理 / 麺料理 選択時） */}
-            {subCategories.length > 0 && (
-              <div className="flex items-center gap-2 overflow-x-auto border-b border-[#f0f0eb] pb-1">
+            {/* キーワード検索（44px以上の入力欄・クリアボタン） */}
+            <div className={galleryClasses.searchWrap}>
+              <Search size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={galleryClasses.searchIcon} aria-hidden="true" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="料理名・食材で検索..."
+                aria-label="料理名・食材で検索"
+                className={galleryClasses.searchInput}
+              />
+              {searchQuery && (
                 <button
-                  onClick={() => setSelectedSubCategory('ALL')}
-                  className={AppTheme.getSubFilterTabClass(selectedSubCategory === 'ALL')}
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className={galleryClasses.searchClearBtn}
+                  aria-label="検索をクリア"
                 >
-                  すべて表示
+                  <X size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
                 </button>
-                {subCategories.map((sub) => (
+              )}
+            </div>
+          </div>
+
+          {/* サブカテゴリフィルター（低温火入の肉料理 / 麺料理 / 煮込み 等選択時） */}
+          {subCategories.length > 0 && (
+            <div className={galleryClasses.subCategoryRow} role="tablist" aria-label="サブカテゴリー">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedSubCategory === 'ALL'}
+                onClick={() => setSelectedSubCategory('ALL')}
+                className={AppTheme.getSubFilterTabClass(selectedSubCategory === 'ALL')}
+              >
+                すべて表示
+              </button>
+              {subCategories.map((sub) => (
+                <button
+                  key={sub}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedSubCategory === sub}
+                  onClick={() => setSelectedSubCategory(sub)}
+                  className={AppTheme.getSubFilterTabClass(selectedSubCategory === sub)}
+                >
+                  {sub}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* 公式note特集ガイドバナー */}
+          {activeArticleMeta ? (
+            <div className={galleryClasses.articleBanner}>
+              <div>
+                <p className={galleryClasses.articleTitle}>
+                  <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={categoryFilterClasses.quickArchiveIcon} aria-hidden="true" />
+                  <span>{activeArticleMeta.title}</span>
+                </p>
+                <p className={galleryClasses.articleDesc}>
+                  {activeArticleMeta.description}
+                </p>
+              </div>
+              <a
+                href={activeArticleMeta.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={galleryClasses.articleLink}
+              >
+                <span>公式noteで全文を見る</span>
+                <ExternalLink size={AppTheme.icons.xs} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
+              </a>
+            </div>
+          ) : (
+            <div className={categoryFilterClasses.quickArchiveWrapper}>
+              <div className={categoryFilterClasses.quickArchiveHeader}>
+                <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={categoryFilterClasses.quickArchiveIcon} aria-hidden="true" />
+                <span>公式note料理特集：</span>
+              </div>
+              <div className={categoryFilterClasses.quickArchiveLinks}>
+                {noteArchiveCategories.map(({ category, count }) => (
                   <button
-                    key={sub}
-                    onClick={() => setSelectedSubCategory(sub)}
-                    className={AppTheme.getSubFilterTabClass(selectedSubCategory === sub)}
+                    key={category}
+                    type="button"
+                    onClick={() => handleSelectCategory(category)}
+                    className={categoryFilterClasses.quickArchiveButton}
                   >
-                    {sub}
+                    <CategoryIcon
+                      category={category}
+                      size={AppTheme.icons.xs}
+                      className={categoryFilterClasses.quickArchiveIcon}
+                    />
+                    <span className="tabular-nums">{GalleryService.getCategoryLabel(category)}（{count}品）</span>
                   </button>
                 ))}
               </div>
-            )}
-
-            {/* 公式note特集ガイドバナー */}
-            {activeArticleMeta ? (
-              <div className={`bg-[#fafaf7] border border-[#c5a059]/40 ${AppTheme.rounded.sm} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
-                <div>
-                  <p className="font-serif text-xs md:text-sm font-bold text-[#1a1a1a] flex items-center gap-1.5">
-                    <BookOpen size={14} className="text-[#c5a059] shrink-0" />
-                    <span>{activeArticleMeta.title}</span>
-                  </p>
-                  <p className="font-serif text-xs text-[#6b7280] mt-1">
-                    {activeArticleMeta.description}
-                  </p>
-                </div>
-                <a
-                  href={activeArticleMeta.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${AppTheme.getButtonClass('outline')} text-xs py-2 px-4 whitespace-nowrap shrink-0 gap-1.5`}
-                >
-                  <span>公式noteで全文を見る</span>
-                  <ExternalLink size={12} />
-                </a>
-              </div>
-            ) : (
-              <div className={categoryFilterClasses.quickArchiveWrapper}>
-                <div className={categoryFilterClasses.quickArchiveHeader}>
-                  <BookOpen size={14} className={categoryFilterClasses.quickArchiveIcon} />
-                  <span>公式note料理特集：</span>
-                </div>
-                <div className={categoryFilterClasses.quickArchiveLinks}>
-                  {noteArchiveCategories.map(({ category, count }) => (
-                    <button
-                      key={category}
-                      type="button"
-                      onClick={() => handleSelectCategory(category)}
-                      className={categoryFilterClasses.quickArchiveButton}
-                    >
-                      <CategoryIcon
-                        category={category}
-                        size={13}
-                        className={categoryFilterClasses.quickArchiveIcon}
-                      />
-                      <span>{GalleryService.getCategoryLabel(category)}（{count}品）</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
+        </div>
 
         {/* 1. 一覧グリッド表示 */}
         {viewMode === 'grid' && (
           <>
             {visiblePhotos.length === 0 ? (
-              <div className={`py-16 text-center bg-[#fafaf7] border border-[#e7e5e4] ${AppTheme.rounded.sm} mb-14`}>
-                <p className="font-serif text-sm text-[#4b5563] mb-4">
+              <div className={galleryClasses.emptyState}>
+                <p className={galleryClasses.emptyText}>
                   該当するお料理が見つかりませんでした。
                 </p>
                 <button
-                  onClick={() => {
-                    setSelectedCategory(PlacePhotoCategory.ALL);
-                    setSelectedSubCategory('ALL');
-                    setSelectedSeason(DishSeason.ALL);
-                    setSearchQuery('');
-                  }}
+                  type="button"
+                  onClick={handleResetFilters}
                   className={AppTheme.getButtonClass('outline')}
                 >
                   絞り込みをリセットする
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+              <div className={galleryClasses.grid}>
                 {visiblePhotos.map((photo) => (
-                  <div
+                  <article
                     key={photo.id}
                     onClick={() => setActivePhoto(photo)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActivePhoto(photo);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${photo.title}の詳細を表示`}
                     className={cardClasses.container}
                   >
                     {/* 料理写真 */}
@@ -426,7 +473,7 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                         src={photo.imageUrl}
                         alt={ImageAltService.buildDishAlt(photo, 'gallery')}
                         fallbackLabel={photo.title}
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        className={cardClasses.image}
                       />
 
                       {/* 特選・カテゴリラベル */}
@@ -437,17 +484,18 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
 
                       {/* 価格・区分 */}
                       {photo.price && (
-                        <div className={`absolute top-3 right-3 bg-[#2c3e50]/90 backdrop-blur-sm text-white text-[11px] px-2.5 py-1 ${AppTheme.rounded.sm} font-serif font-bold`}>
+                        <div className={cardClasses.priceBadge}>
                           {photo.price}
                         </div>
                       )}
 
-                      {/* ホバーオーバーレイ */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-                        <span className="text-[#c5a059] text-xs font-serif flex items-center gap-1 mb-1 font-semibold">
-                          <Maximize2 size={13} /> クリックで拡大・詳細表示
+                      {/* ホバー・フォーカスオーバーレイ */}
+                      <div className={cardClasses.hoverOverlay}>
+                        <span className={cardClasses.hoverHint}>
+                          <Maximize2 size={AppTheme.icons.xs} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
+                          <span>拡大して詳細を見る</span>
                         </span>
-                        <p className="text-white text-xs font-serif leading-relaxed line-clamp-2">
+                        <p className={cardClasses.hoverDesc}>
                           {photo.description}
                         </p>
                       </div>
@@ -463,37 +511,36 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
                           {photo.description}
                         </p>
                         {/* ゼロピル原則に基づくインライン季節・素材メタデータ */}
-                        <p className="text-[11px] font-serif text-[#9e7e3e] mb-3 truncate">
+                        <p className={cardClasses.metaLine}>
                           <span className={seasonClasses.cardSeasonInline}>旬：{photo.seasonLabel}</span>
                           {photo.tags.length > 0 && ` · ${photo.tags.slice(0, 3).join(' · ')}`}
                         </p>
                       </div>
 
                       <div className={cardClasses.footer}>
-                        <span className="text-[#c5a059] font-medium truncate">
+                        <span className={cardClasses.author}>
                           {photo.authorName}
                         </span>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 text-[#2c3e50] font-semibold">
-                            詳細 →
-                          </span>
-                        </div>
+                        <span className={cardClasses.detailLink}>
+                          詳細 →
+                        </span>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
 
             {/* もっと見る展開ボタン（「すべて」表示かつ初期上限を超えている場合） */}
             {!isFilteredView && !showAllInDefault && filteredPhotos.length > INITIAL_ALL_LIMIT && (
-              <div className="text-center mb-14">
+              <div className={galleryClasses.expandWrap}>
                 <button
+                  type="button"
                   onClick={() => setShowAllInDefault(true)}
                   className={`${AppTheme.getButtonClass('outline')} gap-2 text-xs md:text-sm`}
                 >
-                  <span>すべてのお料理を見る（残り{filteredPhotos.length - INITIAL_ALL_LIMIT}品）</span>
-                  <ChevronDown size={16} />
+                  <span className="tabular-nums">すべてのお料理を見る（残り{filteredPhotos.length - INITIAL_ALL_LIMIT}品）</span>
+                  <ChevronDown size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -503,17 +550,13 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
         {/* 2. 和モダンカルーセル表示（スマホ重なり解消・タッチスワイプ対応） */}
         {viewMode === 'carousel3d' && (
           carouselPhotos.length === 0 ? (
-            <div className={`py-16 text-center bg-[#fafaf7] border border-[#e7e5e4] ${AppTheme.rounded.sm} mb-14`}>
-              <p className="font-serif text-sm text-[#4b5563] mb-4">
+            <div className={galleryClasses.emptyState}>
+              <p className={galleryClasses.emptyText}>
                 該当するお料理が見つかりませんでした。
               </p>
               <button
-                onClick={() => {
-                  setSelectedCategory(PlacePhotoCategory.ALL);
-                  setSelectedSubCategory('ALL');
-                  setSelectedSeason(DishSeason.ALL);
-                  setSearchQuery('');
-                }}
+                type="button"
+                onClick={handleResetFilters}
                 className={AppTheme.getButtonClass('outline')}
               >
                 絞り込みをリセットする

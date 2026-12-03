@@ -83,6 +83,7 @@ const App: React.FC = () => {
     <div className={shellClasses.root}>
       {/* ナビゲーションバー */}
       <Navbar 
+        activeSection={activeSection}
         scrollToSection={scrollToSection} 
         onOpenLightpaper={() => setIsLightpaperOpen(true)}
       />
@@ -92,7 +93,7 @@ const App: React.FC = () => {
         <Hero 
           onExploreGallery={() => scrollToSection('gallery')} 
         />
-        <Concept />
+        <Concept onExploreGallery={() => scrollToSection('gallery')} />
         <MenuSection />
         {/* 割烹食堂かいね 実際のお料理写真ギャラリー */}
         <Gallery />

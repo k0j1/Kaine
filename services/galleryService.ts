@@ -1,6 +1,7 @@
-import { DishSeason, PlacePhoto, PlacePhotoCategory } from '../types';
+import { DishSeason, IngredientGroup, PlacePhoto, PlacePhotoCategory } from '../types';
 import { PLACE_PHOTOS, GOOGLE_MAPS_LOCATION_URL } from '../constants';
 import { SeasonClassifierService } from './seasonClassifierService';
+import { IngredientFilterService, TagCountItem } from './ingredientFilterService';
 
 /**
  * 料理写真ドメインモデルクラス (OOP)
@@ -97,6 +98,27 @@ export class PhotoItemModel {
   }
 
   /**
+   * 指定された主素材グループ（魚介・肉・野菜/山菜）に合致するか判定するビジネスメソッド
+   */
+  public matchesIngredientGroup(group: IngredientGroup): boolean {
+    return IngredientFilterService.matchesGroup(this._data, group);
+  }
+
+  /**
+   * 指定された具体的な素材種別（鮪・鶏肉・トマトなど）に合致するか判定するビジネスメソッド
+   */
+  public matchesIngredient(ingredientId: string): boolean {
+    return IngredientFilterService.matchesIngredient(this._data, ingredientId);
+  }
+
+  /**
+   * 指定されたタグを保持しているか判定するビジネスメソッド
+   */
+  public matchesTag(tag: string): boolean {
+    return IngredientFilterService.matchesTag(this._data, tag);
+  }
+
+  /**
    * 検索クエリに合致するかどうか判定するビジネスメソッド
    */
   public matchesQuery(query: string): boolean {
@@ -160,21 +182,35 @@ export class GalleryService {
   }
 
   /**
-   * カテゴリ・サブカテゴリ・季節（春夏秋冬）・検索クエリによる複合フィルタリング
+   * カテゴリ・サブカテゴリ・季節（春夏秋冬）・素材グループ・素材種別・タグ・検索クエリによる複合フィルタリング
    */
   public filterPhotos(
     category: PlacePhotoCategory,
     query: string = '',
     subCategory: string = 'ALL',
-    season: DishSeason = DishSeason.ALL
+    season: DishSeason = DishSeason.ALL,
+    ingredientGroup: IngredientGroup = IngredientGroup.ALL,
+    ingredientId: string = 'ALL',
+    selectedTag: string = ''
   ): PhotoItemModel[] {
     try {
       return this.photos.filter(photo => {
         const matchesCategory = category === PlacePhotoCategory.ALL || photo.category === category;
         const matchesSub = subCategory === 'ALL' || photo.subCategory === subCategory;
         const matchesSeason = photo.matchesSeason(season);
+        const matchesGroup = photo.matchesIngredientGroup(ingredientGroup);
+        const matchesIngredient = photo.matchesIngredient(ingredientId);
+        const matchesTag = photo.matchesTag(selectedTag);
         const matchesSearch = photo.matchesQuery(query);
-        return matchesCategory && matchesSub && matchesSeason && matchesSearch;
+        return (
+          matchesCategory &&
+          matchesSub &&
+          matchesSeason &&
+          matchesGroup &&
+          matchesIngredient &&
+          matchesTag &&
+          matchesSearch
+        );
       });
     } catch (err) {
       console.error('写真フィルタリング処理中にエラーが発生しました:', err);
@@ -187,17 +223,104 @@ export class GalleryService {
    */
   public getSeasonCount(
     season: DishSeason,
-    category: PlacePhotoCategory = PlacePhotoCategory.ALL
+    category: PlacePhotoCategory = PlacePhotoCategory.ALL,
+    ingredientGroup: IngredientGroup = IngredientGroup.ALL,
+    ingredientId: string = 'ALL',
+    selectedTag: string = ''
   ): number {
     try {
       return this.photos.filter(photo => {
         const matchesCategory = category === PlacePhotoCategory.ALL || photo.category === category;
         const matchesSeason = photo.matchesSeason(season);
-        return matchesCategory && matchesSeason;
+        const matchesGroup = photo.matchesIngredientGroup(ingredientGroup);
+        const matchesIngredient = photo.matchesIngredient(ingredientId);
+        const matchesTag = photo.matchesTag(selectedTag);
+        return matchesCategory && matchesSeason && matchesGroup && matchesIngredient && matchesTag;
       }).length;
     } catch (err) {
       console.error('季節別料理件数の取得に失敗しました:', err);
       return 0;
+    }
+  }
+
+  /**
+   * 主素材グループ（魚介・肉・野菜/山菜）ごとの該当料理件数を取得
+   */
+  public getIngredientGroupCount(
+    group: IngredientGroup,
+    category: PlacePhotoCategory = PlacePhotoCategory.ALL,
+    subCategory: string = 'ALL',
+    season: DishSeason = DishSeason.ALL,
+    query: string = ''
+  ): number {
+    try {
+      return this.filterPhotos(
+        category,
+        query,
+        subCategory,
+        season,
+        group,
+        'ALL',
+        ''
+      ).length;
+    } catch (err) {
+      console.error('素材グループ件数の取得に失敗しました:', err);
+      return 0;
+    }
+  }
+
+  /**
+   * 具体的な素材種別（鮪・鶏肉・トマトなど）ごとの該当料理件数を取得
+   */
+  public getIngredientOptionCount(
+    ingredientId: string,
+    category: PlacePhotoCategory = PlacePhotoCategory.ALL,
+    subCategory: string = 'ALL',
+    season: DishSeason = DishSeason.ALL,
+    query: string = ''
+  ): number {
+    try {
+      return this.filterPhotos(
+        category,
+        query,
+        subCategory,
+        season,
+        IngredientGroup.ALL,
+        ingredientId,
+        ''
+      ).length;
+    } catch (err) {
+      console.error('素材種別件数の取得に失敗しました:', err);
+      return 0;
+    }
+  }
+
+  /**
+   * 現在の絞り込み条件に該当する料理群から利用可能なタグ一覧を人気順で取得
+   */
+  public getAvailableTags(
+    category: PlacePhotoCategory = PlacePhotoCategory.ALL,
+    subCategory: string = 'ALL',
+    season: DishSeason = DishSeason.ALL,
+    ingredientGroup: IngredientGroup = IngredientGroup.ALL,
+    ingredientId: string = 'ALL',
+    query: string = '',
+    selectedTag: string = ''
+  ): TagCountItem[] {
+    try {
+      const scopedPhotos = this.filterPhotos(
+        category,
+        query,
+        subCategory,
+        season,
+        ingredientGroup,
+        ingredientId,
+        ''
+      );
+      return IngredientFilterService.extractPopularTags(scopedPhotos, selectedTag);
+    } catch (err) {
+      console.error('利用可能タグ一覧の取得に失敗しました:', err);
+      return [];
     }
   }
 
