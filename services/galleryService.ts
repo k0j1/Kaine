@@ -219,23 +219,35 @@ export class GalleryService {
   }
 
   /**
-   * 季節（春夏秋冬・通年）ごとの該当料理件数を取得
+   * 季節（春夏秋冬・通年）ごとの該当料理件数を取得（選択中のカテゴリ・サブカテゴリ・検索条件に連動）
    */
   public getSeasonCount(
     season: DishSeason,
     category: PlacePhotoCategory = PlacePhotoCategory.ALL,
     ingredientGroup: IngredientGroup = IngredientGroup.ALL,
     ingredientId: string = 'ALL',
-    selectedTag: string = ''
+    selectedTag: string = '',
+    subCategory: string = 'ALL',
+    query: string = ''
   ): number {
     try {
       return this.photos.filter(photo => {
         const matchesCategory = category === PlacePhotoCategory.ALL || photo.category === category;
+        const matchesSub = subCategory === 'ALL' || photo.subCategory === subCategory;
         const matchesSeason = photo.matchesSeason(season);
         const matchesGroup = photo.matchesIngredientGroup(ingredientGroup);
         const matchesIngredient = photo.matchesIngredient(ingredientId);
         const matchesTag = photo.matchesTag(selectedTag);
-        return matchesCategory && matchesSeason && matchesGroup && matchesIngredient && matchesTag;
+        const matchesSearch = photo.matchesQuery(query);
+        return (
+          matchesCategory &&
+          matchesSub &&
+          matchesSeason &&
+          matchesGroup &&
+          matchesIngredient &&
+          matchesTag &&
+          matchesSearch
+        );
       }).length;
     } catch (err) {
       console.error('季節別料理件数の取得に失敗しました:', err);

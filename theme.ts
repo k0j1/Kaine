@@ -172,16 +172,17 @@ export class AppTheme {
   }
 
   /**
-   * カテゴリフィルタータブ内アイコン・件数・公式noteクイック選択バー用のスタイルクラスを返すOOPヘルパー
+   * カテゴリフィルタータブ内アイコン・件数・バッジ用のスタイルクラスを返すOOPヘルパー
    */
   public static getCategoryFilterClasses(): {
     tabIcon: (isActive: boolean) => string;
     tabCount: (isActive: boolean) => string;
-    quickArchiveWrapper: string;
-    quickArchiveHeader: string;
-    quickArchiveLinks: string;
-    quickArchiveButton: string;
-    quickArchiveIcon: string;
+    panelWrapper: string;
+    panelHeaderRow: string;
+    panelHeadingGroup: string;
+    panelHeadingLabel: string;
+    panelHeadingNote: string;
+    panelHeaderIcon: string;
     cardBadge: string;
     cardBadgeIcon: string;
     modalBadge: string;
@@ -192,11 +193,12 @@ export class AppTheme {
         `shrink-0 transition-colors ${isActive ? 'text-[#e6c887]' : 'text-[#7f5f22]'}`,
       tabCount: (isActive: boolean) =>
         `text-[11px] tabular-nums ${isActive ? 'text-[#e6c887]' : 'text-[#6b6560]'}`,
-      quickArchiveWrapper: `bg-[#faf9f5] border border-[#e2dfd7] ${this.rounded.sm} px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-serif`,
-      quickArchiveHeader: 'flex items-center gap-2 text-[#44403c] font-semibold',
-      quickArchiveLinks: 'flex flex-wrap items-center gap-x-4 gap-y-2',
-      quickArchiveButton: `inline-flex items-center gap-1.5 min-h-[36px] text-[#253545] hover:text-[#7f5f22] font-semibold underline decoration-[#c5a059]/60 underline-offset-4 ${this.motion.fast} whitespace-nowrap ${this.motion.focusRing} ${this.rounded.sm}`,
-      quickArchiveIcon: 'text-[#7f5f22] shrink-0',
+      panelWrapper: `bg-[#faf9f5] border border-[#e2dfd7] ${this.rounded.sm} p-4 space-y-3.5`,
+      panelHeaderRow: 'flex flex-col lg:flex-row lg:items-center justify-between gap-3',
+      panelHeadingGroup: 'flex flex-wrap items-baseline gap-x-2.5 gap-y-1',
+      panelHeadingLabel: 'text-xs sm:text-sm font-serif font-bold text-[#181816] tracking-wider flex items-center gap-2',
+      panelHeadingNote: 'text-xs font-sans text-[#57534e]',
+      panelHeaderIcon: 'text-[#7f5f22] shrink-0',
       cardBadge: `absolute top-3 left-3 bg-[#181816]/82 backdrop-blur-sm text-white text-[11px] px-2.5 py-1 ${this.rounded.sm} flex items-center gap-1.5 border border-white/15 font-serif`,
       cardBadgeIcon: 'text-[#e6c887] shrink-0',
       modalBadge: `absolute bottom-3 left-3 bg-[#181816]/82 backdrop-blur-sm text-white text-xs px-3 py-1.5 ${this.rounded.sm} flex items-center gap-1.5 border border-white/20 font-serif`,
@@ -288,13 +290,13 @@ export class AppTheme {
       toolbarCount: 'text-xs font-sans text-[#57534e] tabular-nums',
       controlsStack: 'mb-8 space-y-4',
       categorySearchRow: 'flex flex-col lg:flex-row lg:items-center justify-between gap-3.5',
-      categoryTabsScroll: 'flex items-center gap-2 overflow-x-auto pb-1',
+      categoryTabsScroll: 'flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0',
       searchWrap: 'relative w-full lg:w-72 shrink-0',
       searchIcon: 'absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6560] pointer-events-none',
-      searchInput: `w-full min-h-[44px] pl-10 pr-11 py-2 text-sm font-sans bg-[#faf9f5] border border-[#e2dfd7] ${this.rounded.sm} text-[#181816] placeholder-[#6b6560] focus:bg-white focus:outline-none focus:border-[#7f5f22] focus:ring-2 focus:ring-[#c5a059]/30 transition-all`,
+      searchInput: `w-full min-h-[44px] pl-10 pr-11 py-2 text-sm font-sans bg-white border border-[#e2dfd7] ${this.rounded.sm} text-[#181816] placeholder-[#6b6560] focus:outline-none focus:border-[#7f5f22] focus:ring-2 focus:ring-[#c5a059]/30 transition-all`,
       searchClearBtn: `absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#57534e] hover:text-[#181816] ${this.rounded.sm} ${this.motion.focusRing}`,
-      subCategoryRow: 'flex items-center gap-2 overflow-x-auto border-b border-[#efede6] pb-0.5',
-      articleBanner: `bg-[#faf9f5] border border-[#e2d4b7] ${this.rounded.sm} p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`,
+      subCategoryRow: 'flex items-center gap-2 overflow-x-auto border-t border-[#e2dfd7] pt-2 pb-0.5',
+      articleBanner: `pt-3.5 border-t border-[#e2dfd7] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5`,
       articleTitle: 'font-serif text-sm font-bold text-[#181816] flex items-center gap-2',
       articleDesc: 'font-sans text-xs md:text-[13px] text-[#44403c] mt-1.5 leading-relaxed',
       articleLink: `${this.getButtonClass('outline')} text-xs py-2 px-4 shrink-0 gap-1.5`,

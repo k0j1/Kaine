@@ -59,10 +59,10 @@ export const SeasonFilterBar: React.FC<SeasonFilterBarProps> = ({
       <div className={styles.headerRow}>
         <span className={styles.headingLabel}>
           <Calendar size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className="text-[#7f5f22] shrink-0" aria-hidden="true" />
-          <span>季節（春夏秋冬）で探す</span>
+          <span>季節（春夏秋冬）で絞り込む</span>
         </span>
         <span className={styles.headingNote}>
-          カテゴリーや検索と組み合わせて絞り込みできます
+          選んだカテゴリーのお料理を旬の季節ごとに絞り込めます
         </span>
       </div>
 

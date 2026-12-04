@@ -1,7 +1,7 @@
 
 import { MenuCategory, MenuSectionData, MediaLink, PlacePhoto, PlacePhotoCategory, LightpaperSection, CommitmentPillar } from './types';
 
-export const APP_VERSION = "1.0.29";
+export const APP_VERSION = "1.0.30";
 export const SITE_NAME = "割烹食堂かいね";
 export const SITE_SUBTITLE = "Kappo Shokudo Kaine";
 
@@ -2443,6 +2443,7 @@ export const LIGHTPAPER_DATA: LightpaperSection[] = [
     title: 'デジタル体験仕様・アップデート履歴',
     subtitle: 'WebサイトおよびFarcaster Mini App連携の技術仕様',
     content: [
+      '【v1.0.30 アップデート】お料理ギャラリーにおいて重複していた「料理カテゴリー」と「公式note料理特集」の導線を1つの統合カテゴリーフィルターパネルへ一本化しました。あわせて絞り込み順序を「カテゴリー（＋サブカテゴリー・検索・公式note記事案内）→ 季節（春夏秋冬・通年）」の流れに整理し、選択中のカテゴリー・サブカテゴリー・検索条件に連動して季節別件数がリアルタイムに更新されるよう改善しました。',
       '【v1.0.29 アップデート】デザイン確認用として添付された不要なスクリーンショット画像ファイルをソースアセットから削除し、アセット構成を整理しました。',
       '【v1.0.28 アップデート】スマートフォン閲覧時にトップのお料理写真を遮っていた中央の暗色ボックスを撤去し、上部で料理写真を広く美しく見せる下部アンカー型グラデーション構成へ刷新しました。「季節を味わう、心の料理」は折り返しを防ぐ美しい1行表示へ改め、料理名はトップ画像内の右上隅へさりげなく配置するとともに、ヒーロー内の重複した所在地・バージョン表記を整理しました。',
       '【v1.0.27 アップデート】トップ画像（ヒーローセクション）のランダム料理スライドショーにおいて、明るい白皿や色鮮やかな料理写真の上でも文字が常に明瞭に読めるよう、縦グラデーション・中央放射ビネット・半透明の墨色すりガラス面（backdrop-blur）・文字影による多層コントラスト制御をAppThemeへ実装しました。あわせてサムネイルバー・シャッフルボタン・スクロール導線の背景視認性も引き上げています。',
@@ -2473,7 +2474,7 @@ export const LIGHTPAPER_DATA: LightpaperSection[] = [
       '【v1.0.1 アップデート】Farcaster Mini Apps SDK初期化処理（sdk.actions.ready）、単一グローバルテーマ（AppTheme）統制、OOPデータモデル（PhotoItemModel / GalleryService）の導入。'
     ],
     specs: [
-      { label: '現在バージョン', value: 'v1.0.29' },
+      { label: '現在バージョン', value: 'v1.0.30' },
       { label: '掲載料理点数', value: '実写特選4品 ＋ 定番ランチ5品 ＋ お刺身・山海の幸24品 ＋ 焼き魚4品 ＋ 煮付け・煮込み11品 ＋ 天ぷら・フライ38品 ＋ 白子料理8品 ＋ 鮟鱇料理3品 ＋ 玉子・卵料理6品 ＋ とまと料理4品 ＋ 肉料理21品 ＋ 麺料理11品（計139品）' },
       { label: '季節別分類', value: '春・夏・秋・冬・通年の5区分で全139品を分類＆複合フィルター対応' },
       { label: 'AIアシスタント', value: '完全削除（シンプル軽量化）' },

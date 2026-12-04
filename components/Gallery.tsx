@@ -150,24 +150,6 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
   const seasonClasses = AppTheme.getSeasonFilterClasses();
   const categoryFilterClasses = AppTheme.getCategoryFilterClasses();
 
-  // 公式note特集クイック切替対象カテゴリ一覧
-  const noteArchiveCategories = useMemo(
-    () => [
-      { category: PlacePhotoCategory.SIGNATURE, count: 5 },
-      { category: PlacePhotoCategory.SEAFOOD, count: 24 },
-      { category: PlacePhotoCategory.GRILLED_FISH, count: 4 },
-      { category: PlacePhotoCategory.SIMMERED, count: 11 },
-      { category: PlacePhotoCategory.TEMPURA_FRY, count: 38 },
-      { category: PlacePhotoCategory.SHIRAKO, count: 8 },
-      { category: PlacePhotoCategory.ANKOU, count: 3 },
-      { category: PlacePhotoCategory.EGG, count: 6 },
-      { category: PlacePhotoCategory.TOMATO, count: 4 },
-      { category: PlacePhotoCategory.MEAT_LOWTEMP, count: 21 },
-      { category: PlacePhotoCategory.NOODLES, count: 11 }
-    ],
-    []
-  );
-
   // アクティブカテゴリに応じた公式note記事案内情報
   const activeArticleMeta = useMemo(() => {
     if (selectedCategory === PlacePhotoCategory.SIGNATURE) {
@@ -264,7 +246,7 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
         <div className={galleryClasses.toolbar}>
           <div className={galleryClasses.toolbarTitleWrap}>
             <span className={galleryClasses.toolbarTitle}>
-              <CategoryIcon category={selectedCategory} size={AppTheme.icons.sm} className={categoryFilterClasses.quickArchiveIcon} />
+              <CategoryIcon category={selectedCategory} size={AppTheme.icons.sm} className={categoryFilterClasses.panelHeaderIcon} />
               <span>割烹食堂かいね お料理ギャラリー</span>
             </span>
             <span className={galleryClasses.toolbarCount} aria-live="polite">
@@ -297,15 +279,45 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
           </div>
         </div>
 
-        {/* 季節（春夏秋冬・通年）フィルター＆カテゴリフィルター・検索バー */}
+        {/* 1. カテゴリー（公式note特集統合）＆検索フィルター → 2. 季節（春夏秋冬・通年）フィルター */}
         <div className={galleryClasses.controlsStack}>
-          <SeasonFilterBar
-            selectedSeason={selectedSeason}
-            onSelectSeason={setSelectedSeason}
-            getSeasonCount={(season) => galleryService.getSeasonCount(season, selectedCategory)}
-          />
+          {/* 統合カテゴリーフィルターパネル（公式note特集と料理カテゴリーを一本化） */}
+          <div className={categoryFilterClasses.panelWrapper} role="region" aria-label="カテゴリー別お料理フィルター">
+            <div className={categoryFilterClasses.panelHeaderRow}>
+              <div className={categoryFilterClasses.panelHeadingGroup}>
+                <span className={categoryFilterClasses.panelHeadingLabel}>
+                  <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={categoryFilterClasses.panelHeaderIcon} aria-hidden="true" />
+                  <span>カテゴリーで探す</span>
+                </span>
+                <span className={categoryFilterClasses.panelHeadingNote}>
+                  公式note特集・店舗お料理をまとめて絞り込み
+                </span>
+              </div>
 
-          <div className={galleryClasses.categorySearchRow}>
+              {/* キーワード検索（44px以上の入力欄・クリアボタン） */}
+              <div className={galleryClasses.searchWrap}>
+                <Search size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={galleryClasses.searchIcon} aria-hidden="true" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="料理名・食材で検索..."
+                  aria-label="料理名・食材で検索"
+                  className={galleryClasses.searchInput}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className={galleryClasses.searchClearBtn}
+                    aria-label="検索をクリア"
+                  >
+                    <X size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* カテゴリタブ（4文字以内の簡潔な名称＋専用アイコン） */}
             <div className={galleryClasses.categoryTabsScroll} role="tablist" aria-label="お料理カテゴリー">
               {availableCategories.map((cat) => {
@@ -334,104 +346,74 @@ const Gallery: React.FC<GalleryProps> = ({ apiImages, initialViewMode = 'grid' }
               })}
             </div>
 
-            {/* キーワード検索（44px以上の入力欄・クリアボタン） */}
-            <div className={galleryClasses.searchWrap}>
-              <Search size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={galleryClasses.searchIcon} aria-hidden="true" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="料理名・食材で検索..."
-                aria-label="料理名・食材で検索"
-                className={galleryClasses.searchInput}
-              />
-              {searchQuery && (
+            {/* サブカテゴリフィルター（低温火入の肉料理 / 麺料理 / 煮込み 等選択時） */}
+            {subCategories.length > 0 && (
+              <div className={galleryClasses.subCategoryRow} role="tablist" aria-label="サブカテゴリー">
                 <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className={galleryClasses.searchClearBtn}
-                  aria-label="検索をクリア"
-                >
-                  <X size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* サブカテゴリフィルター（低温火入の肉料理 / 麺料理 / 煮込み 等選択時） */}
-          {subCategories.length > 0 && (
-            <div className={galleryClasses.subCategoryRow} role="tablist" aria-label="サブカテゴリー">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedSubCategory === 'ALL'}
-                onClick={() => setSelectedSubCategory('ALL')}
-                className={AppTheme.getSubFilterTabClass(selectedSubCategory === 'ALL')}
-              >
-                すべて表示
-              </button>
-              {subCategories.map((sub) => (
-                <button
-                  key={sub}
                   type="button"
                   role="tab"
-                  aria-selected={selectedSubCategory === sub}
-                  onClick={() => setSelectedSubCategory(sub)}
-                  className={AppTheme.getSubFilterTabClass(selectedSubCategory === sub)}
+                  aria-selected={selectedSubCategory === 'ALL'}
+                  onClick={() => setSelectedSubCategory('ALL')}
+                  className={AppTheme.getSubFilterTabClass(selectedSubCategory === 'ALL')}
                 >
-                  {sub}
+                  すべて表示
                 </button>
-              ))}
-            </div>
-          )}
-
-          {/* 公式note特集ガイドバナー */}
-          {activeArticleMeta ? (
-            <div className={galleryClasses.articleBanner}>
-              <div>
-                <p className={galleryClasses.articleTitle}>
-                  <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={categoryFilterClasses.quickArchiveIcon} aria-hidden="true" />
-                  <span>{activeArticleMeta.title}</span>
-                </p>
-                <p className={galleryClasses.articleDesc}>
-                  {activeArticleMeta.description}
-                </p>
-              </div>
-              <a
-                href={activeArticleMeta.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={galleryClasses.articleLink}
-              >
-                <span>公式noteで全文を見る</span>
-                <ExternalLink size={AppTheme.icons.xs} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
-              </a>
-            </div>
-          ) : (
-            <div className={categoryFilterClasses.quickArchiveWrapper}>
-              <div className={categoryFilterClasses.quickArchiveHeader}>
-                <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={categoryFilterClasses.quickArchiveIcon} aria-hidden="true" />
-                <span>公式note料理特集：</span>
-              </div>
-              <div className={categoryFilterClasses.quickArchiveLinks}>
-                {noteArchiveCategories.map(({ category, count }) => (
+                {subCategories.map((sub) => (
                   <button
-                    key={category}
+                    key={sub}
                     type="button"
-                    onClick={() => handleSelectCategory(category)}
-                    className={categoryFilterClasses.quickArchiveButton}
+                    role="tab"
+                    aria-selected={selectedSubCategory === sub}
+                    onClick={() => setSelectedSubCategory(sub)}
+                    className={AppTheme.getSubFilterTabClass(selectedSubCategory === sub)}
                   >
-                    <CategoryIcon
-                      category={category}
-                      size={AppTheme.icons.xs}
-                      className={categoryFilterClasses.quickArchiveIcon}
-                    />
-                    <span className="tabular-nums">{GalleryService.getCategoryLabel(category)}（{count}品）</span>
+                    {sub}
                   </button>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+
+            {/* 選択中カテゴリーの公式note特集記事案内（個別カテゴリー選択時のみ表示） */}
+            {activeArticleMeta && (
+              <div className={galleryClasses.articleBanner}>
+                <div>
+                  <p className={galleryClasses.articleTitle}>
+                    <BookOpen size={AppTheme.icons.sm} strokeWidth={AppTheme.icons.stroke} className={categoryFilterClasses.panelHeaderIcon} aria-hidden="true" />
+                    <span>{activeArticleMeta.title}</span>
+                  </p>
+                  <p className={galleryClasses.articleDesc}>
+                    {activeArticleMeta.description}
+                  </p>
+                </div>
+                <a
+                  href={activeArticleMeta.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={galleryClasses.articleLink}
+                >
+                  <span>公式noteで全文を見る</span>
+                  <ExternalLink size={AppTheme.icons.xs} strokeWidth={AppTheme.icons.stroke} aria-hidden="true" />
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* 季節（春夏秋冬・通年）フィルター（カテゴリー選択の次に絞り込み） */}
+          <SeasonFilterBar
+            selectedSeason={selectedSeason}
+            onSelectSeason={setSelectedSeason}
+            getSeasonCount={(season) =>
+              galleryService.getSeasonCount(
+                season,
+                selectedCategory,
+                undefined,
+                undefined,
+                undefined,
+                selectedSubCategory,
+                searchQuery
+              )
+            }
+          />
         </div>
 
         {/* 1. 一覧グリッド表示 */}
